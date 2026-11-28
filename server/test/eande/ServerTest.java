@@ -216,19 +216,19 @@ final class ServerTest {
             }
         });
 
-        test("the logo is the hero's background on every page, and nowhere else", () -> {
+        test("every page's hero shows the logo, which answers the pointer", () -> {
             String css = Client.get("/style.css").text();
-            contains(between(css, ".hero::before {", "}"), "background: url(\"logo.webp\")");
-            // Used three times, all in the hero: the background, and the light that sweeps across
-            // it, cut to the logo's shape (mask and its -webkit- twin).
-            equal(3, css.split(java.util.regex.Pattern.quote("url(\"logo.webp\")"), -1).length - 1);
-            String shine = between(css, ".hero::after {", "}");
-            equal(2, shine.split(java.util.regex.Pattern.quote("url(\"logo.webp\")"), -1).length - 1);
+            contains(between(css, ".hero-logo-art {", "}"), "background: url(\"logo.webp\")");
+            // Its two lights (the sweeping band and the one that follows the pointer) are cut to
+            // the logo's shape: one mask and its -webkit- twin.
+            String lights = between(css, ".hero-logo-art::after {", "}");
+            equal(2, lights.split(java.util.regex.Pattern.quote("url(\"logo.webp\")"), -1).length - 1);
+            contains(css, ".hero-logo:hover .hero-logo-art {");
             for (String path : Server.PAGES.keySet()) {
                 String page = Client.get(path).text();
                 contains(page, "<section class=\"hero");
+                contains(page, "<div class=\"hero-logo\" aria-hidden=\"true\"><div class=\"hero-logo-art\"></div></div>");
                 contains(page, "<link rel=\"preload\" href=\"logo.webp\" as=\"image\" type=\"image/webp\">");
-                lacks(page, "<img class=\"hero-logo\"");
             }
         });
 

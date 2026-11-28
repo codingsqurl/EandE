@@ -1,41 +1,73 @@
-/* E&E site styles. Dark slate with a high-visibility amber accent, like safety gear. */
+/*
+  E&E site styles, in the portfolio's look (codingsqurl.fly.dev), recoloured in E&E's own
+  palette: dark slate, safety amber, a hotter orange and a near-white spark.
 
+  The look: a near-black page with a particle field drifting behind everything (js/motion.js
+  draws it), soft amber and orange glows, Space Grotesk for words and IBM Plex Mono for small
+  labels, glassy cards with a hairline edge, and pill buttons in the amber-to-orange gradient.
+  Everything is left-aligned on one column of content, 1200px wide at most.
+
+  The home page opens with the orb intro (see "Orb intro" near the end): a floating orb of
+  light turns into the E&E logo, then flies into it until the page shows through.
+*/
+
+
+/* ---------- Fonts ----------
+   Both are served from this site (the security rules allow no outside files), and are the
+   same files as the portfolio's. Space Grotesk is one variable file covering 300 to 700. */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("space-grotesk.woff2") format("woff2-variations"), url("space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* ---------- Colours and sizes ---------- */
 :root {
+  color-scheme: dark;
+
+  /* E&E's palette. The page is a deeper shade of the slate, so the cards (the slate itself) lift off it. */
+  --bg: #0b0f14;
   --ink: #11161d;
   --ink-2: #1a212b;
   --ink-line: #2a3340;
-  --paper: #f6f5f1;
-  --paper-2: #ecebe5;
-  --text: #1b1f24;
-  --text-muted: #5b636e;
-  --text-on-ink: #eef1f4;
-  --muted-on-ink: #a3adb9;
+  --text: #eef1f4;
+  --text-dim: #a3adb9;
   --accent: #f5b301;
   --accent-hover: #ffc629;
-  /* The "electric" colours the lights use: amber, a hotter orange and a near-white spark. */
   --volt: #f5b301;
   --volt-hot: #ff7a18;
   --volt-spark: #fff1b8;
-  --card: #fff;
-  --card-line: var(--paper-2);
-  color-scheme: light;
-  --radius: 14px;
-  --max: 1120px;
+
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --glow: rgba(245, 179, 1, 0.45);
+  /* The brand gradient: spark, amber, then the hot orange. */
+  --grad: linear-gradient(100deg, var(--volt-spark) 0%, var(--accent) 42%, var(--volt-hot) 100%);
+  --glass: linear-gradient(160deg, rgba(26, 33, 43, 0.72), rgba(11, 15, 20, 0.42));
+
+  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius: 1.25rem;
+  --max: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --header: 64px;
 }
 
-/* Dark mode follows the visitor's system setting. There's no switch on the page. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #161c24;
-    --paper-2: #1d2530;
-    --text: #e9edf1;
-    --text-muted: #a3adb9;
-    --card: #212a35;
-    --card-line: #2c3644;
-    color-scheme: dark;
-  }
-}
 
+/* ---------- Basics ---------- */
 *,
 *::before,
 *::after {
@@ -44,50 +76,74 @@
 
 html {
   scroll-behavior: smooth;
-  /* Keeps section headings from hiding under the sticky header after a nav click. */
+  /* Keeps a heading from hiding under the sticky header after a link to it. */
   scroll-padding-top: 80px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-/* Computers draw everything at 7/8 size, for a tighter desktop layout. Phones and tablets
-   stay at full size, so text is a readable 16px and every button is a full finger's width. */
-@media (min-width: 1024px) {
-  html {
-    zoom: 0.875;
-  }
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: var(--paper);
+  font-family: var(--font-sans);
+  background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+/* The glow behind every page: amber up top on the left, orange low on the right, a faint spark
+   in the middle. The particle field (js/motion.js) drifts on top of it. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(45% 50% at 12% 22%, rgba(245, 179, 1, 0.16), transparent 70%),
+    radial-gradient(45% 50% at 88% 72%, rgba(255, 122, 24, 0.14), transparent 70%),
+    radial-gradient(40% 40% at 50% 50%, rgba(255, 241, 184, 0.05), transparent 70%);
+}
+
+/* The WebGL particle field, behind every section. */
+.gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: -1;
+  pointer-events: none;
 }
 
 h1,
 h2,
 h3 {
-  /* Even line lengths, so a heading never ends on one stranded word. */
+  font-family: var(--font-sans);
   text-wrap: balance;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.5em;
+  margin: 0 0 0.4em;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  max-width: 22ch;
+  font-size: clamp(1.9rem, 4.6vw, 3.8rem);
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  max-width: 18ch;
 }
 
 h3 {
-  font-size: 1.2rem;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 p {
@@ -104,99 +160,170 @@ a {
   color: var(--ink);
 }
 
+/* Keyboard focus: an amber ring with a dark one under it, so it shows on any ground. */
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  /* A dark ring under the amber one, so focus shows on amber, dark and light grounds alike. */
-  box-shadow: 0 0 0 6px var(--ink);
+  box-shadow: 0 0 0 5px var(--bg);
 }
 
 .container {
   width: 100%;
-  max-width: var(--max);
+  max-width: calc(var(--max) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 32px);
+  padding: 0 var(--gutter);
 }
 
 .skip-link {
   position: absolute;
   left: 16px;
   top: -100px;
+  z-index: 1000;
   background: var(--accent);
   color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   padding: 12px 16px;
-  border-radius: 8px;
-  z-index: 1000;
+  border-radius: 999px;
 }
 
 .skip-link:focus {
   top: 12px;
 }
 
-.lead {
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
-  max-width: 60ch;
-}
-
-.accent {
+/* The small amber label over each heading, in monospace capitals. */
+.t-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   color: var(--accent);
+  margin: 0 0 1.25rem;
 }
 
-/* ---------- Buttons ---------- */
+/* The brand gradient, painted into text. */
+.t-grad {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-.button {
-  /* Its borders, fills and glow are set under "Lights". */
+.lead {
+  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+  line-height: 1.65;
+  color: var(--text-dim);
+  max-width: 52ch;
+  margin: 0 0 1.5em;
+}
+
+/* A dot of light that breathes, like the portfolio's open-to-work light. */
+.status-dot {
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
   display: inline-block;
-  background-color: var(--accent);
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: status-ping 2.4s ease-out infinite;
+}
+
+@keyframes status-ping {
+  0%       { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(3); opacity: 0; }
+}
+
+
+/* ---------- Buttons ----------
+   The main button is a gradient pill with dark monospace capitals; the second is an outline
+   of the same shape. Hovering lifts them with a glow; pressing pushes them in. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.95rem 1.7rem;
+  background: var(--grad);
+  border: 0;
+  border-radius: 999px;
   color: var(--ink);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: none;
-  padding: 14px 24px;
-  border-radius: 10px;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.2s;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 .button:hover {
-  background-color: var(--accent-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 40px -8px var(--glow);
+}
+
+.button:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.06s;
+}
+
+.button-ghost {
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.button-ghost:hover {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 10px 40px -12px var(--glow);
 }
 
 .button-small {
-  display: inline-flex;
-  align-items: center;
   min-height: 44px;
-  padding: 8px 16px;
-  font-size: 0.95rem;
-  white-space: nowrap;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.72rem;
 }
 
-/* ---------- Header ---------- */
 
+/* ---------- Header ----------
+   No panel: a dark fade from the top of the screen, like the portfolio's. The brand, the main
+   pages in small capitals (wide screens), a live line about emergency calls, Call now and the menu. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  /* See-through with a blur behind it: the "frosted glass" look, same as the portfolio. */
-  background-color: rgba(17, 22, 29, 0.72);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--ink-line);
-  color: var(--text-on-ink);
+  background: linear-gradient(180deg, rgba(11, 15, 20, 0.94), rgba(11, 15, 20, 0.6) 70%, rgba(11, 15, 20, 0));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-/* A gold line that draws across under the header as the page loads, then fades
+/* An amber line that draws across under the header as the page loads, then fades
    (js/motion.js sets the two values; it's invisible otherwise). */
 .site-header::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent);
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--volt-hot) 70%, transparent);
   transform: scaleX(var(--line-s, 0));
   opacity: var(--line-o, 0);
   pointer-events: none;
@@ -205,36 +332,117 @@ a {
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 64px;
+  gap: clamp(10px, 1.6vw, 22px);
+  height: var(--header);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  font-weight: 800;
-  font-size: 1.15rem;
   min-height: 44px;
   margin-right: auto;
-  /* Room between the logo and the buttons. */
-  padding-right: 14px;
+  text-decoration: none;
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.brand-name em {
+  font-style: normal;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The header's E&E mark answers the pointer like the hero logo: the letters light up in the
+   gradient, the "&" tips and grows, and a soft amber glow comes up behind it. */
+.brand-name {
+  transition: filter 0.4s ease;
+}
+
+.brand-name em {
+  display: inline-block;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.brand:hover .brand-name {
+  /* A drop shadow rather than a text shadow, which would paint over the gradient "&". */
+  filter: drop-shadow(0 0 14px rgba(245, 179, 1, 0.5));
+}
+
+.brand:hover .brand-name em {
+  transform: rotate(-10deg) scale(1.2);
 }
 
 .brand-name span {
-  font-weight: 500;
-  color: var(--muted-on-ink);
-  font-size: 0.95rem;
+  margin-left: 0.6em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
-@media (max-width: 480px) {
+.header-links {
+  display: flex;
+  gap: clamp(4px, 1vw, 14px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.header-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-dim);
+  transition: color 0.3s ease;
+}
+
+.header-links a:hover {
+  color: var(--text);
+}
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+@media (max-width: 1379px) {
   .brand-name span {
     display: none;
   }
 }
 
-/* Hamburger button. Its lines turn amber on hover and fold into an × while the menu is open. */
+@media (max-width: 1179px) {
+  .header-status {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .header-links {
+    display: none;
+  }
+}
+
+/* The menu button: a hairline circle whose lines fold into an × while the menu is open. */
 .menu-button {
   display: grid;
   place-items: center;
@@ -242,26 +450,26 @@ a {
   height: 44px;
   flex-shrink: 0;
   padding: 0;
-  background: none;
-  border: 2px solid var(--ink-line);
-  border-radius: 10px;
-  color: var(--text-on-ink);
+  background: rgba(255, 255, 255, 0.02);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, box-shadow 0.2s;
+  transition: box-shadow 0.3s ease, color 0.3s ease;
 }
 
 .menu-button:hover,
 .header-inner:has(.site-nav:popover-open) .menu-button {
-  border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 0 18px rgba(245, 179, 1, 0.3);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 24px -6px var(--glow);
 }
 
 .menu-button svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.6;
   stroke-linecap: round;
   overflow: visible;
 }
@@ -272,9 +480,8 @@ a {
   transition: transform 0.2s ease, opacity 0.15s;
 }
 
-/* The middle line is shorter, so the closed icon reads as a menu and not just stripes. */
 .menu-button .bar-2 {
-  transform: scaleX(0.7);
+  transform: scaleX(0.6);
   transform-origin: right;
 }
 
@@ -290,32 +497,28 @@ a {
   transform: translateY(-6px) rotate(-45deg);
 }
 
-/* The menu: a popover, so the browser shows it on top of everything when the button is pressed.
-   It's a small site map in the same frosted glass as the header: the services with their
-   icons, the rest of the site, then Call and Text. It drops down under the header, lined up
-   with the page's right edge, and scrolls inside itself on a short phone screen. */
+/* The menu: a popover with the whole site in it (the services with their icons, the rest of
+   the site, then Call and Text), in dark glass under the header's right edge. */
 .site-nav {
   position: fixed;
-  inset: 72px clamp(16px, 4vw, 32px) auto auto;
+  inset: 72px var(--gutter) auto auto;
   margin: 0;
-  width: min(320px, calc(100vw - 32px));
+  width: min(340px, calc(100vw - 32px));
   max-height: calc(100vh - 88px);
   overflow-y: auto;
-  padding: 14px;
-  background-color: rgba(26, 33, 43, 0.86);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--ink-line);
-  border-top: 2px solid var(--accent);
+  padding: 16px;
+  background: linear-gradient(160deg, rgba(26, 33, 43, 0.94), rgba(11, 15, 20, 0.9));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
-  color: var(--text-on-ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: var(--text);
 }
 
-/* Wide screens: keep the menu under the page's right edge, not the window's. */
-@media (min-width: 1120px) {
+@media (min-width: 1328px) {
   .site-nav {
-    right: calc((100vw - var(--max)) / 2 + 32px);
+    right: calc((100vw - var(--max)) / 2);
   }
 }
 
@@ -324,12 +527,10 @@ a {
   flex-direction: column;
 }
 
-/* Opening, the panel fades in and drops a few pixels from under the header; js/motion.js
-   then lets its items fall in one after another. */
 @media (prefers-reduced-motion: no-preference) {
   .site-nav:popover-open {
     transform-origin: 100% 0%;
-    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.25s var(--ease-out), transform 0.3s var(--ease-out);
 
     @starting-style {
       opacity: 0;
@@ -338,14 +539,13 @@ a {
   }
 }
 
-/* Small capital labels, like the footer's site map. */
 .nav-heading {
-  margin: 4px 10px 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  margin: 4px 10px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted-on-ink);
+  color: var(--accent);
 }
 
 .nav-services,
@@ -353,34 +553,29 @@ a {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.nav-links {
   padding-bottom: 12px;
 }
 
 .nav-services {
-  padding-bottom: 12px;
   margin-bottom: 12px;
-  border-bottom: 1px solid var(--ink-line);
+  border-bottom: 1px solid var(--line);
 }
 
 .site-nav a:not(.button) {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--text);
   text-decoration: none;
-  color: var(--text-on-ink);
-  font-weight: 600;
-  padding: 10px;
-  border-radius: 8px;
-  border-left: 3px solid transparent;
-  transition: background-color 0.15s, border-color 0.15s;
+  font-weight: 500;
+  transition: background-color 0.2s;
 }
 
 .site-nav a:not(.button):hover {
-  background-color: rgba(255, 255, 255, 0.06);
-  border-left-color: var(--accent);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .nav-service svg {
@@ -391,332 +586,313 @@ a {
   overflow: visible;
 }
 
-/* Call and Text side by side at the bottom. */
 .nav-contact {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--ink-line);
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 .nav-contact .button {
-  text-align: center;
-  padding: 10px 8px;
-  font-size: 0.95rem;
+  padding: 0.7rem 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .menu-button .bar {
-    transition: none;
-  }
-}
 
-/* ---------- Hero ---------- */
-
+/* ---------- Hero ----------
+   Left-aligned over the particle field. On the home page it fills the first screen and the orb
+   floats on the right; on every other page the E&E logo sits dim on the right instead. */
 .hero {
-  /* Holds the logo layers drawn under "Lights". */
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  background-color: var(--ink);
-  background-image:
-    radial-gradient(ellipse at 85% 0%, rgba(245, 179, 1, 0.16), transparent 55%),
-    linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
-  color: var(--text-on-ink);
-  /* The same space above and below, so the hero sits evenly between the header and the next section. */
-  padding: clamp(56px, 8vw, 80px) 0;
+  padding: clamp(3.5rem, 9vh, 6rem) 0 clamp(3rem, 8vh, 5rem);
 }
 
-/* The home page's hero has the first screen to itself: nothing of the next section peeks in. */
 .hero-intro {
-  min-height: calc(100vh - 56px);
-  min-height: calc(100dvh - 56px);
   display: flex;
   align-items: center;
+  min-height: calc(100vh - var(--header));
+  min-height: calc(100svh - var(--header));
+  padding: 3rem 0 6rem;
 }
 
 .hero-intro > .container {
   width: 100%;
 }
 
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .hero h1 {
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  max-width: 18ch;
+  max-width: 15ch;
+  margin-bottom: 0.35em;
+}
+
+.hero-intro h1 {
+  /* Sized so "handles it all." always ends before the logo on the right. */
+  font-size: clamp(2.8rem, 8.4vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  max-width: none;
+  padding-bottom: 0.08em;
+}
+
+.hero-line {
+  display: block;
+}
+
+/* The gradient half of the home heading drifts slowly through the colours. */
+.hero-intro h1 .t-grad {
+  background: linear-gradient(90deg,
+    var(--volt-spark), var(--accent), var(--volt-hot), var(--accent), var(--volt-spark)) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: grad-drift 9s linear infinite;
+}
+
+@keyframes grad-drift {
+  to { background-position: -200% 0; }
 }
 
 .hero .lead {
-  color: var(--text-on-ink);
-}
-
-/* The text sits on the logo (see "Hero: the logo is the background" below), so the intro is
-   brightened and both get a soft dark shadow to stay crisp over its white and gold. */
-.hero h1,
-.hero .lead,
-.hero-call {
-  text-shadow: 0 2px 14px rgba(17, 22, 29, 0.9), 0 1px 3px rgba(17, 22, 29, 0.8);
+  max-width: 46ch;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin: 24px 0 0;
+  gap: 1rem;
+  margin-top: 0.6rem;
 }
 
-/* "Not sure which one? Call or text" under the question bar: a frosted-glass bar like the
-   tiles above it, see-through with a light blur and a soft shadow. */
-.hero-call {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin: 28px auto 0;
-  padding: 14px 22px;
-  color: var(--text-on-ink);
-  background-color: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+.hero-actions:empty {
+  display: none;
 }
 
-.hero-call a {
-  color: var(--text-on-ink);
-  font-weight: 700;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
+/* "Scroll", bobbing gently at the bottom of the home hero. */
+.hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transform: translateX(-50%);
+  animation: hero-scroll 2.4s ease-in-out infinite;
 }
 
-/* A service page's hero has a link back to the question bar above the heading. It starts
-   with that small, quiet link and ends on solid buttons, so equal padding looks bottom-heavy;
-   a little less below evens it out to the eye. */
-.hero.hero-page {
-  padding-bottom: clamp(40px, 6vw, 60px);
+@keyframes hero-scroll {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%); }
+  50%      { opacity: 1; transform: translate(-50%, 6px); }
 }
 
-/* Two classes, so this wins over the phone padding further down. */
-@media (max-width: 680px) {
-  .hero.hero-page {
-    padding-bottom: 36px;
+@media (max-height: 560px) {
+  .hero-scroll {
+    display: none;
   }
 }
 
-.hero-page h1 {
-  font-size: clamp(2.1rem, 5.5vw, 3.5rem);
-}
-
+/* A service or town page's way back, in the label voice. */
 .back-link {
-  display: inline-block;
-  /* Padded to a full tap height without moving the text. */
-  padding: 10px 4px;
-  margin: -10px 0 8px;
-  color: var(--muted-on-ink);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: -12px 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   text-decoration: none;
-}
-
-.back-link::before {
-  content: "← ";
   color: var(--accent);
 }
 
-.back-link:hover {
-  color: var(--text-on-ink);
+.back-link::before {
+  content: "←";
+  letter-spacing: 0;
+  transition: transform 0.3s var(--ease-out);
 }
 
-/* ---------- Question bar ----------
-   "What do you need help with?" and one big button per service, each leading to its page.
-   On the home page it sits in the dark hero; on a service page, in a light section, where the
-   page you're on is marked. Phones get a stack of full-width rows; bigger screens, five tiles. */
-
-.picker {
-  --opt-fill: var(--ink-2);
-  --opt-line: var(--ink-line);
-  --opt-text: var(--text-on-ink);
-  --opt-muted: var(--muted-on-ink);
-  margin-top: 32px;
+.back-link:hover::before {
+  transform: translateX(-4px);
 }
 
-.section-alt .picker {
-  --opt-fill: var(--card);
-  --opt-line: var(--card-line);
-  --opt-text: var(--text);
-  --opt-muted: var(--text-muted);
-  margin-top: 0;
+/* ----- Hero logo -----
+   The E&E logo (logo.webp, made from art/logo-original.png) on the right of every hero: full
+   strength on the home page, softer on the others. Its black parts are see-through, so it only
+   works on a dark ground like this one. js/motion.js brings it in from big and blurred with a
+   sweep of light.
+
+   Hover it and it comes alive: it lifts and leans towards the pointer (js/motion.js sets
+   --rx/--ry), a warm light follows the pointer across it (--gx/--gy), an amber glow grows
+   under it, and a band of light sweeps over it once. Both lights are cut to the logo's own
+   shape. Phones have no hover, so there it sits behind the words, faint, and lets taps through. */
+.hero-logo {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  right: max(var(--gutter), calc((100% - var(--max)) / 2));
+  z-index: 0;
+  width: min(38%, 520px);
+  aspect-ratio: 767 / 600;
 }
 
-.picker-question {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  max-width: none;
-  margin-bottom: 18px;
+.hero-page .hero-logo {
+  width: min(36%, 460px);
 }
 
-.picker-options {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+.hero-inner {
+  position: relative;
+  z-index: 1;
 }
 
-.picker-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 22px 12px 20px;
-  background-color: var(--opt-fill);
-  border: 2px solid var(--opt-line);
-  border-radius: var(--radius);
-  color: var(--opt-text);
-  text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.2s, transform 0.15s;
+.hero-logo-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: url("logo.webp") center / contain no-repeat;
+  opacity: var(--logo-dim, 1);
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ls, 1));
+  filter: drop-shadow(0 0 0 rgba(245, 179, 1, 0));
+  transition: transform 0.6s var(--ease-out), filter 0.6s ease, opacity 0.6s ease;
 }
 
-.picker-option:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 28px rgba(245, 179, 1, 0.3);
-  transform: translateY(-2px);
+.hero-page .hero-logo-art {
+  --logo-dim: 0.5;
 }
 
-/* The nut the wrench tightens in js/motion.js. It's only seen while that plays. */
-.wrench-nut {
+/* The band of light: swept once by js/motion.js as the page loads, and again on every hover. */
+.hero-logo-art::before,
+.hero-logo-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("logo.webp") center / contain no-repeat;
+  mask: url("logo.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.hero-logo-art::before {
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 241, 184, 0.75) 50%, transparent 58%)
+    var(--shine-x, 150%) 0 / 250% 100% no-repeat;
+  opacity: var(--shine-o, 0);
+}
+
+/* The light that follows the pointer. */
+.hero-logo-art::after {
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 40%),
+    rgba(255, 241, 184, 0.9), rgba(245, 179, 1, 0.3) 20%, transparent 42%);
+  mix-blend-mode: screen;
   opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-.picker-icon {
-  width: 34px;
-  height: 34px;
-  margin-bottom: 4px;
-  fill: var(--accent);
-  /* Lets the icon gestures in js/motion.js (the roof dropping on, the slab lifting) move
-     past the icon's own box without being cut off. */
-  overflow: visible;
+.hero-logo:hover .hero-logo-art {
+  --ls: 1.05;
+  opacity: 1;
+  filter: drop-shadow(0 18px 44px rgba(245, 179, 1, 0.32));
+  transition: transform 0.25s ease-out, filter 0.6s ease, opacity 0.6s ease;
 }
 
-.picker-name {
-  font-weight: 800;
-  font-size: 1.1rem;
-  line-height: 1.25;
+.hero-logo:hover .hero-logo-art::after {
+  opacity: 1;
 }
 
-.picker-hint {
-  font-size: 0.9rem;
-  line-height: 1.35;
-  color: var(--opt-muted);
+.hero-logo:hover .hero-logo-art::before {
+  animation: logo-sweep 1.1s ease-in-out;
 }
 
-/* In the hero the tiles are frosted glass: see-through, with a light blur of the logo behind
-   them and a soft shadow lifting them off it. */
-.hero .picker-option {
-  background-color: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+@keyframes logo-sweep {
+  from { background-position: 150% 0; opacity: 1; }
+  to   { background-position: -100% 0; opacity: 1; }
 }
 
-.hero .picker-option:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: var(--accent);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 28px rgba(245, 179, 1, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-/* The service page you're already on: lit up in amber. */
-.picker-option[aria-current="page"] {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.picker-option[aria-current="page"] .picker-icon {
-  fill: var(--ink);
-}
-
-.picker-option[aria-current="page"] .picker-hint {
-  color: var(--ink);
-}
-
-@media (max-width: 680px) {
-  .picker-options {
-    grid-template-columns: 1fr;
-    gap: 10px;
+@media (max-width: 760px) {
+  .hero-logo,
+  .hero-page .hero-logo {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    max-height: 80%;
+    margin: 0 auto;
+    pointer-events: none;
   }
 
-  /* A row: icon, then the name over its hint, then an arrow. */
-  .picker-option {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto auto;
-    column-gap: 14px;
-    row-gap: 0;
-    align-items: center;
-    padding: 14px 16px;
-    text-align: left;
-  }
-
-  .picker-icon {
-    grid-row: 1 / 3;
-    width: 28px;
-    height: 28px;
-    margin: 0;
-  }
-
-  .picker-option::after {
-    content: "→";
-    grid-column: 3;
-    grid-row: 1 / 3;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .picker-option[aria-current="page"]::after {
-    content: "";
+  .hero-logo-art,
+  .hero-page .hero-logo-art {
+    --logo-dim: 0.18;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .picker-option {
-    transition: none;
-  }
 
-  .picker-option:hover {
-    transform: none;
-  }
-}
-
-/* ---------- Sections ---------- */
-
+/* ---------- Sections ----------
+   No coloured bands: every section sits on the same dark page, with room around it. */
 .section {
-  padding: clamp(40px, 7vw, 72px) 0;
+  position: relative;
+  padding-block: clamp(4.5rem, 12vh, 8rem);
 }
 
-.section-alt {
-  background-color: var(--paper-2);
+.section > .container > h2 + .lead,
+.section > .container > h2 {
+  margin-bottom: 0.5em;
 }
 
-/* ---------- Services ---------- */
 
-/* Every four-item grid on the site (a service's jobs, the steps, reasons, contact):
-   always two across on a computer (a clean 2×2, never 3 + 1 stranded), one on a phone. */
+/* ---------- Glass cards ----------
+   Translucent dark glass with a hairline edge, on every card on the site. On hover the edge
+   turns amber and the card lifts a little. */
+.contact-card,
+.town,
+.faq,
+.picker-options {
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.contact-card,
+.town,
+.faq {
+  transition: border-color 0.4s ease, transform 0.4s var(--ease-out), background-color 0.4s ease;
+}
+
+a.contact-card:hover,
+.town:hover {
+  border-color: rgba(245, 179, 1, 0.5);
+  transform: translateY(-4px);
+}
+
+a.contact-card:active,
+.town:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.06s;
+}
+
+/* Every four-card grid (a service's jobs, the steps, the reasons, contact): two across, one on a phone. */
 .service-columns,
 .steps,
 .reasons,
 .contact-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 24px;
+  gap: 1.4rem;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: card;
 }
 
-/* With an odd number of cards, the last one (hours) spans the row instead of leaving a gap. */
-.contact-grid > :last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .service-columns,
   .steps,
   .reasons,
@@ -725,158 +901,502 @@ a {
   }
 }
 
-.service-card {
-  /* Its glass fill and glowing edge are set under "Lights". */
+/* ---------- Flip cards ----------
+   From Uiverse.io by ElSombrero2 - https://uiverse.io/ElSombrero2/tricky-robin-67
+   MIT License, Copyright (c) ElSombrero2 (Rakotondrasoa Nirilala)
+
+   The reasons, a service's jobs and the steps. The side you see first has the card's number
+   and name inside a border of amber light that circles round it; hovering turns the card over
+   to the words, on dark glass over three blobs of light floating up and down. It also turns
+   over when it has focus, so a tap (phones) or Tab (keyboards) shows the words too.
+   Renamed from the original's generic classes (.card, .front, .back...) to flip-card-*, and
+   recoloured from its orange and red to E&E's amber, orange and spark. */
+.flip-card {
+  overflow: visible;
+  height: 290px;
   border-radius: var(--radius);
-  padding: clamp(18px, 3vw, 26px);
+  outline-offset: 4px;
+  counter-increment: card;
 }
 
-/* Each service is its own clearly bounded block: a solid amber bar on top, an amber edge,
-   and a rule between the name and what's included. */
-.service-columns {
-  gap: 24px;
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 300ms;
+  box-shadow: 0 0 10px 1px #000000ee;
+  border-radius: var(--radius);
 }
 
-.service-card h3 {
-  font-size: 1.35rem;
-  margin-bottom: 0.7em;
-  padding-bottom: 0.6em;
-  border-bottom: 1px solid var(--card-line);
-}
-
-.service-card p {
-  color: var(--text-muted);
-  margin: 0;
-}
-
-/* ---------- Dark section ----------
-   On a service page, "How it works" sits on dark slate between the light sections. */
-
-.section-dark {
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
   background-color: var(--ink);
-  color: var(--text-on-ink);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
-/* Layout comes from the shared four-item grid rule. */
-.steps {
-  list-style: none;
-  padding: 0;
-  margin-bottom: 0;
-  margin-left: 0;
-  margin-top: 32px;
+.flip-card-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.steps li {
-  border-top: 1px solid var(--ink-line);
-  padding-top: 20px;
+/* The band of light that circles round the edge. */
+.flip-card-back::before {
+  content: " ";
+  position: absolute;
+  display: block;
+  width: 84%;
+  height: 160%;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent), var(--volt-hot), var(--accent), transparent);
+  animation: flip-card-rotation 5000ms infinite linear;
 }
 
-.step-number {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+.flip-card-back-content {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 1.5rem;
+  background-color: var(--ink);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--text);
+  text-align: center;
+}
+
+.flip-card-back-content h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  max-width: 18ch;
+}
+
+.flip-card-number {
+  font-family: var(--font-mono);
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  line-height: 1;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.flip-card-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.hint-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint-hover { display: none; }
+  .hint-tap { display: inline; }
+}
+
+.flip-card:hover .flip-card-inner,
+.flip-card:focus .flip-card-inner,
+.flip-card:focus-within .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* The ring goes round the card, not under the header's dark one. */
+.flip-card:focus-visible {
+  box-shadow: none;
+}
+
+@keyframes flip-card-rotation {
+  from { transform: rotateZ(360deg); }
+  to   { transform: rotateZ(0deg); }
+}
+
+.flip-card-front {
+  transform: rotateY(180deg);
+  color: var(--text);
+}
+
+.flip-card-front-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(14px, 2vw, 20px);
+}
+
+.flip-card-badge {
+  width: fit-content;
+  padding: 4px 12px;
+  background-color: #00000055;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.flip-card-description {
+  width: 100%;
+  padding: clamp(14px, 2vw, 18px);
+  background-color: #00000099;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  box-shadow: 0 0 10px 5px #00000088;
+  border-radius: calc(var(--radius) - 6px);
+}
+
+.flip-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+}
+
+.flip-card-title strong {
+  font-weight: 560;
+}
+
+.flip-card-mark {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  fill: var(--accent);
+}
+
+.flip-card-description p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #ffffffcc;
+}
+
+/* The three blobs of light behind the glass. */
+.flip-card-blobs {
+  position: absolute;
+  inset: 0;
+}
+
+.flip-card-circle {
+  position: relative;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   background-color: var(--accent);
-  color: var(--ink);
-  font-weight: 800;
-  margin-bottom: 14px;
-  /* Pulses one after another, like current moving down a line (see "Lights"). */
-  animation: charge 4s ease-in-out infinite;
+  filter: blur(15px);
+  animation: flip-card-floating 2600ms infinite linear;
 }
 
-.steps p {
-  color: var(--muted-on-ink);
-  margin: 0;
+.flip-card-circle-bottom {
+  left: 18%;
+  top: 0;
+  width: 200px;
+  height: 200px;
+  background-color: var(--volt-hot);
+  animation-delay: -800ms;
 }
 
-/* In the dark hero the tiles sit on a blurred logo, so their hints get a brighter grey to stay readable. */
-.hero .picker {
-  --opt-muted: #cfd6de;
+.flip-card-circle-right {
+  left: 62%;
+  top: -100px;
+  width: 50px;
+  height: 50px;
+  background-color: var(--volt-spark);
+  animation-delay: -1800ms;
 }
 
-/* ---------- Why E&E ---------- */
-
-/* Each reason is a contact card (see Contact and Lights): the same dark fill and amber edge. */
-.reason h3 {
-  margin-bottom: 0.3em;
+@keyframes flip-card-floating {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(10px); }
+  100% { transform: translateY(0); }
 }
 
-.reason p {
-  color: var(--muted-on-ink);
-  margin: 0;
+@media (max-width: 760px) {
+  .flip-card {
+    height: 300px;
+  }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card-inner {
+    transition: none;
+  }
+
+  .flip-card-back::before,
+  .flip-card-circle {
+    animation: none;
+  }
+}
+
+/* ---------- Contact ----------
+   Call and Text as two big glass cards, hours across the bottom. */
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+  text-decoration: none;
+}
+
+.contact-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.contact-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.contact-value {
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+a.contact-card .contact-value {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* An arrow that slides on hover, on the two cards you can tap. */
+a.contact-card .contact-label::after {
+  content: "\00a0→";
+  display: inline-block;
+  transition: transform 0.3s var(--ease-out);
+}
+
+a.contact-card:hover .contact-label::after {
+  transform: translateX(4px);
+}
+
+.contact .lead {
+  margin-bottom: 0;
+}
+
+#contact h2 {
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  max-width: 14ch;
+}
+
+
+/* ---------- Question bar: the services as a numbered list ----------
+   Like the portfolio's project list: one glass panel, a row per service with its number,
+   icon, name, what it covers and an arrow. The page you're on is marked. */
+.picker-question {
+  max-width: 20ch;
+}
+
+.picker-options {
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: 0.4rem 0;
+  counter-reset: service;
+  overflow: hidden;
+}
+
+.picker-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6rem 2.4rem minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  align-items: center;
+  gap: 0 clamp(0.8rem, 2vw, 1.6rem);
+  min-height: 64px;
+  padding: 1rem clamp(1.1rem, 2.4vw, 2rem);
+  color: var(--text);
+  text-decoration: none;
+  counter-increment: service;
+  transition: background 0.3s ease;
+}
+
+.picker-option + .picker-option {
+  border-top: 1px solid var(--line);
+}
+
+.picker-option::before {
+  content: counter(service, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.picker-option::after {
+  content: "View →";
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.picker-option:hover {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.035) 15%, rgba(255, 255, 255, 0.035) 85%, transparent);
+}
+
+.picker-option:hover::after {
+  transform: translateX(4px);
+}
+
+.picker-option:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.picker-icon {
+  width: 26px;
+  height: 26px;
+  fill: var(--accent);
+  /* Lets the icon gestures in js/motion.js move past the icon's own box without being cut off. */
+  overflow: visible;
+}
+
+/* The nut the wrench tightens in js/motion.js. It's only seen while that plays. */
+.wrench-nut {
+  opacity: 0;
+}
+
+.picker-name {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-weight: 520;
+  line-height: 1.25;
+}
+
+.picker-hint {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+/* The service page you're on: an amber edge on the left, and "You're here" for the arrow. */
+.picker-option[aria-current="page"] {
+  background: linear-gradient(90deg, rgba(245, 179, 1, 0.1), transparent 60%);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.picker-option[aria-current="page"] .picker-name {
+  color: var(--accent);
+}
+
+.picker-option[aria-current="page"]::after {
+  content: "You're here";
+  color: var(--text-dim);
+}
+
+/* Phones: the number, icon and name on one line, what it covers under the name, the arrow on the right. */
+@media (max-width: 760px) {
+  .picker-option {
+    grid-template-columns: 2rem 1.8rem minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 2px;
+  }
+
+  .picker-option::before { grid-row: 1 / 3; }
+  .picker-icon { grid-row: 1 / 3; width: 22px; height: 22px; }
+  .picker-name { grid-column: 3; }
+  .picker-hint { grid-column: 3; font-size: 0.88rem; }
+
+  .picker-option::after {
+    content: "→";
+    grid-column: 4;
+    grid-row: 1 / 3;
+    font-size: 1rem;
+  }
+
+  .picker-option[aria-current="page"]::after {
+    content: "";
+  }
+}
+
 
 /* ---------- Service area ---------- */
-
-#area .lead {
-  color: var(--text-muted);
-  margin-bottom: 24px;
-}
-
-/* The areas page: the Google map, then a card for each town that opens it in Google Maps. */
 .map-frame {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  margin-top: 24px;
-  border: 1px solid var(--card-line);
+  max-height: 480px;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background-color: var(--paper-2);
-  /* Kept short so it never fills the screen. A finger on the map moves the map, not the page,
-     so a tall map traps scrolling; on a phone it's a short strip with plenty of page around it. */
-  max-height: 460px;
+  background-color: var(--ink);
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .map-frame {
     aspect-ratio: auto;
-    height: 220px;
+    /* A finger on the map moves the map, not the page, so it's a short strip on a phone. */
+    height: 240px;
   }
 }
 
 .towns {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 12px;
-  margin-top: 20px;
+  margin-top: clamp(1.5rem, 3vw, 2.4rem);
 }
 
 .towns-heading {
-  margin-top: clamp(40px, 6vw, 56px);
+  margin-top: clamp(3rem, 7vw, 5rem);
 }
 
 .town {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 16px 18px;
-  border: 1px solid;
-  border-radius: var(--radius);
+  gap: 4px;
+  padding: 1.1rem 1.25rem;
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.2s;
 }
 
 .town-name {
-  font-weight: 700;
   font-size: 1.1rem;
+  font-weight: 520;
 }
 
 .town-link {
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-/* Phones: two towns across, so the area list is half as long to scroll. */
-@media (max-width: 680px) {
+.town-link::after {
+  content: " →";
+}
+
+@media (max-width: 760px) {
   .towns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .town {
-    padding: 14px 10px;
-    justify-content: center;
+    padding: 14px 12px;
   }
 
   .town-name {
@@ -886,44 +1406,30 @@ a {
 }
 
 .towns-note {
-  margin: 28px 0 0;
-  color: var(--text-muted);
+  margin: 2rem 0 0;
+  color: var(--text-dim);
 }
 
-/* ---------- FAQ ---------- */
-/* Built on <details>, so each answer opens and closes without any JavaScript. */
 
+/* ---------- FAQ ----------
+   Built on <details>, so each answer opens and closes without any JavaScript. A + turns into
+   an × when it's open, and the open one gets an amber edge. */
 .faq-list {
   display: grid;
   gap: 10px;
-  margin: 24px auto 0;
-  max-width: 820px;
-}
-
-/* The FAQ page's list opens its section with no heading above it, so no gap either. */
-.faq-list:first-child {
-  margin-top: 0;
-}
-
-/* Left-aligned in the centred page, since paragraphs are easier to read that way. Its glass
-   fill is set with the town cards'; an open answer gets a lit edge. */
-.faq {
-  text-align: left;
-  border: 1px solid;
-  border-radius: var(--radius);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  max-width: 880px;
 }
 
 .faq summary {
-  cursor: pointer;
-  list-style: none;
-  font-weight: 700;
-  font-size: 1.05rem;
-  padding: 14px 48px 14px 18px;
   position: relative;
+  min-height: 44px;
+  padding: 1.2rem 3.5rem 1.2rem 1.5rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  font-weight: 520;
+  list-style: none;
+  cursor: pointer;
 }
 
-/* Hide the browser's own arrow (Safari draws it differently) and draw a + that turns into a ×. */
 .faq summary::-webkit-details-marker {
   display: none;
 }
@@ -931,14 +1437,14 @@ a {
 .faq summary::after {
   content: "+";
   position: absolute;
-  right: 22px;
+  right: 1.5rem;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
   line-height: 1;
-  color: var(--text-muted);
-  transition: transform 0.15s;
+  color: var(--accent);
+  transition: transform 0.2s;
 }
 
 .faq[open] summary::after {
@@ -950,219 +1456,29 @@ a {
   transform: translateY(-50%);
 }
 
-.faq summary:hover::after {
-  color: var(--text);
+.faq:hover,
+.faq[open] {
+  border-color: rgba(245, 179, 1, 0.5);
 }
 
 .faq p {
-  color: var(--text-muted);
-  padding: 0 18px 16px;
   margin: 0;
+  padding: 0 1.5rem 1.4rem;
   max-width: 68ch;
+  line-height: 1.65;
+  color: var(--text-dim);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .faq summary::after {
-    transition: none;
-  }
-}
 
-/* ---------- Contact ---------- */
-
-.contact {
-  background-color: var(--ink);
-  color: var(--text-on-ink);
-}
-
-.contact .lead {
-  color: var(--muted-on-ink);
-}
-
-.contact-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border-radius: var(--radius);
-  padding: 20px 22px;
-  text-decoration: none;
-}
-
-.contact-label {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted-on-ink);
-}
-
-.contact-value {
-  font-size: 1.1rem;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-/* ----- Every section: a soft glow behind it, so the glass has something to show -----
-   The dark sections get amber and orange; the light ones a fainter amber. On dark sections,
-   card headings and values are amber and the rest is bright enough to read on the glass. */
-.contact,
-.section-dark {
-  background-image:
-    radial-gradient(ellipse at 15% 0%, rgba(245, 179, 1, 0.14), transparent 55%),
-    radial-gradient(ellipse at 90% 100%, rgba(255, 122, 24, 0.1), transparent 50%);
-}
-
-.section:not(.contact):not(.section-dark) {
-  background-image:
-    radial-gradient(ellipse at 85% 0%, rgba(245, 179, 1, 0.1), transparent 50%),
-    radial-gradient(ellipse at 10% 100%, rgba(245, 179, 1, 0.07), transparent 50%);
-}
-
-.contact .reason h3,
-.contact .contact-value,
-.section-dark h3 {
-  color: var(--accent);
-}
-
-.contact .reason p,
-.contact .contact-label,
-.section-dark .steps p {
-  color: #dfe5ec;
-  /* Keeps the words readable while the amber light sweeps behind them. */
-  text-shadow: 0 1px 3px rgba(17, 22, 29, 0.9), 0 0 12px rgba(17, 22, 29, 0.7);
-}
-
-/* The light sections' tiles and boxes (the question bar on service and town pages, the town
-   cards, the FAQ answers) are frosted glass too. */
-.section-alt .picker-option,
-.town,
-.faq {
-  background-color: color-mix(in srgb, var(--card) 62%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-color: color-mix(in srgb, var(--text) 12%, transparent);
-  box-shadow: 0 10px 28px rgba(17, 22, 29, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.section-alt .picker-option:hover,
-.town:hover,
-.faq:hover,
-.faq[open] {
-  background-color: color-mix(in srgb, var(--card) 80%, transparent);
-  border-color: var(--accent);
-  box-shadow: 0 14px 32px rgba(17, 22, 29, 0.14), 0 0 24px rgba(245, 179, 1, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-/* The page you're on stays solid amber. */
-.section-alt .picker-option[aria-current="page"] {
-  background-color: var(--accent);
-  border-color: var(--accent);
-}
-
-/* ---------- Footer ---------- */
-
-.site-footer {
-  background-color: var(--ink);
-  border-top: 1px solid var(--ink-line);
-  color: var(--muted-on-ink);
-  font-size: 0.9rem;
-  padding: 28px 0;
-}
-
-/* Site map: every section and every way to reach E&E, in columns. */
-.footer-map {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 28px;
-  padding-bottom: 28px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--ink-line);
-}
-
-.footer-map h2 {
-  max-width: none;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--text-on-ink);
-  margin-bottom: 12px;
-}
-
-.footer-map ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.footer-map li + li {
-  margin-top: 6px;
-}
-
-.footer-map a {
-  text-decoration: none;
-}
-
-.footer-map a:hover {
-  color: var(--accent);
-}
-
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 24px;
-}
-
-.footer-inner p {
-  margin: 0;
-}
-
-/* Privacy, and Cookie settings once Google Analytics is switched on. */
-.footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  justify-content: center;
-}
-
-.footer-legal a,
-.cookie-settings {
-  /* A full tap height on a phone without spreading the footer out. */
-  display: inline-block;
-  padding: 11px 6px;
-  margin: -11px 0;
-  color: var(--muted-on-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cookie-settings {
-  background: none;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
-
-.footer-legal a:hover,
-.cookie-settings:hover {
-  color: var(--accent);
-}
-
-.cookie-settings[hidden] {
-  display: none;
-}
-
-/* ---------- Privacy page ----------
-   Plain reading text: left-aligned paragraphs at a comfortable line length. */
+/* ---------- Privacy page ---------- */
 .prose {
   max-width: 68ch;
-  text-align: left;
 }
 
 .prose h2 {
   max-width: none;
-  margin: 1.8em 0 0.4em;
-  font-size: 1.35rem;
+  margin: 2em 0 0.5em;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
 }
 
 .prose h2:first-child {
@@ -1170,89 +1486,71 @@ a {
 }
 
 .prose p {
-  margin: 0 0 1em;
-  color: var(--text-muted);
-  line-height: 1.65;
+  color: var(--text-dim);
+  line-height: 1.7;
 }
 
 .prose a {
   color: var(--text);
+  text-decoration-color: var(--accent);
   text-underline-offset: 3px;
 }
 
+
 /* ---------- Call and text nudges ----------
    A quiet line after a section ("See your job here? Call or text a photo..."), so a way to
-   reach E&E is never more than a scroll away. Muted text, with the links in full colour and
-   an amber underline. */
+   reach E&E is never more than a scroll away. */
 .nudge {
   max-width: 60ch;
-  margin: 28px auto 0;
+  margin: 2rem 0 0;
   font-size: 0.98rem;
-  line-height: 1.55;
-  color: var(--text-muted);
+  line-height: 1.6;
+  color: var(--text-dim);
 }
 
 .nudge a {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+  transition: color 0.2s;
 }
 
 .nudge a:hover {
   color: var(--accent);
 }
 
-/* On the dark sections. */
-.contact .nudge,
-.section-dark .nudge,
-.hero .nudge {
-  color: var(--muted-on-ink);
-}
-
-.contact .nudge a,
-.section-dark .nudge a,
-.hero .nudge a {
-  color: var(--text-on-ink);
-}
-
-#area .nudge {
-  margin-top: 18px;
-}
-
-/* The card js/nudge.js slides up once a visit: text us a photo for a ballpark. Bottom right on
-   big screens; on phones, full width above the Call / Text bar. */
+/* The card js/nudge.js slides up once a visit: text us a photo for a ballpark. */
 .nudge-card {
   position: fixed;
   z-index: 45;
   right: 24px;
   bottom: 24px;
   width: min(340px, calc(100vw - 32px));
-  padding: 18px 18px 16px;
-  background-color: rgba(26, 33, 43, 0.94);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--ink-line);
-  border-top: 2px solid var(--accent);
+  padding: 20px 20px 18px;
+  background: linear-gradient(160deg, rgba(26, 33, 43, 0.96), rgba(11, 15, 20, 0.94));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-  color: var(--text-on-ink);
-  text-align: left;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: var(--text);
 }
 
 .nudge-card-text {
   margin: 0 28px 14px 0;
   font-size: 0.95rem;
   line-height: 1.5;
-  color: var(--muted-on-ink);
+  color: var(--text-dim);
 }
 
 .nudge-card-text strong {
   display: block;
-  margin-bottom: 2px;
-  color: var(--text-on-ink);
-  font-size: 1.02rem;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 560;
 }
 
 .nudge-card-actions {
@@ -1262,29 +1560,29 @@ a {
 }
 
 .nudge-card-actions .button {
-  padding: 10px 8px;
-  text-align: center;
-  font-size: 0.95rem;
+  padding: 0.7rem 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
 }
 
 .nudge-close {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 8px;
-  color: var(--muted-on-ink);
+  border-radius: 50%;
+  color: var(--text-dim);
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .nudge-close:hover {
-  color: var(--text-on-ink);
+  color: var(--text);
   background-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -1297,10 +1595,9 @@ a {
   }
 }
 
+
 /* ---------- Cookie banner ----------
-   js/analytics.js adds it at the bottom of the screen when Google Analytics is switched on and
-   the visitor hasn't chosen yet. Same frosted glass as the header. On phones it sits above the
-   Call / Text bar so both stay usable. */
+   js/analytics.js adds it when Google Analytics is switched on and the visitor hasn't chosen. */
 .consent {
   position: fixed;
   z-index: 50;
@@ -1312,20 +1609,20 @@ a {
   align-items: center;
   gap: 16px;
   padding: 16px 18px;
-  background-color: rgba(26, 33, 43, 0.92);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--ink-line);
+  background: linear-gradient(160deg, rgba(26, 33, 43, 0.96), rgba(11, 15, 20, 0.94));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-  color: var(--text-on-ink);
-  text-align: left;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: var(--text);
 }
 
 .consent-text {
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.5;
+  color: var(--text-dim);
 }
 
 .consent-text a {
@@ -1340,10 +1637,8 @@ a {
 }
 
 .consent .button {
-  padding: 10px 18px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.72rem;
 }
 
 @media (max-width: 680px) {
@@ -1351,7 +1646,6 @@ a {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
-    /* Above the call bar. */
     bottom: calc(82px + env(safe-area-inset-bottom));
   }
 
@@ -1360,398 +1654,130 @@ a {
   }
 }
 
-/* ---------- Centred layout ----------
-   Phones come first, so the page body is centred top to bottom: headings, text, buttons,
-   cards and the footer. The header is left alone. (The FAQ answers and privacy page stay
-   left-aligned; see their own rules.) */
+/* While the cookie banner is up, the page gets room at the bottom so it never hides the last lines. */
+body:has(.consent:not([hidden])) {
+  padding-bottom: 180px;
+}
 
-main,
+
+/* ---------- Footer ----------
+   Monospace, under a hairline: the site map in columns, then the small print. */
 .site-footer {
-  text-align: center;
+  margin-top: clamp(2rem, 6vw, 4rem);
+  padding: clamp(2.5rem, 6vw, 4rem) 0 2rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-dim);
 }
 
-/* Things with a max width sit in the middle instead of hugging the left. */
-main h1,
-main h2,
-main .lead {
-  margin-left: auto;
-  margin-right: auto;
+.footer-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 2rem;
+  padding-bottom: 2.5rem;
 }
 
-/* ---------- Lights ----------
-   The glowing, shimmering bits, borrowed from the portfolio and recoloured in E&E's amber.
-   It's all CSS, with no script. They run on their own, so phones (no hover) see them too;
-   hovering with a mouse turns them up.
-
-   Safety rule: nothing here flashes more than twice a second (WCAG's limit is 3), so the
-   lights glide, pulse and fade instead of strobing. The reduced-motion block at the end
-   switches all of it off for people who've asked for less motion. */
-
-/* Lets the card edges' light spin. Browsers that don't know @property just show it still. */
-@property --spin {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
+.footer-map h2 {
+  max-width: none;
+  margin-bottom: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-/* ----- Hero: the logo is the background -----
-   The E&E logo (logo.webp, made from art/logo-original.png) fills the hero on every page, and
-   only the hero. It's dimmed so the heading, intro and buttons read on top of it. Its black parts
-   were made see-through to drop the fake checkerboard in the file he sent, so it only works on a
-   dark background like this one. It's fitted inside the hero with some room at the edges. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: clamp(16px, 3vw, 32px) clamp(16px, 4vw, 32px);
-  z-index: -1;
-  background: url("logo.webp") center / contain no-repeat;
-  /* js/motion.js brings the logo in as each page loads: from big, blurred and unseen to
-     sharp, in place and lit. */
-  opacity: calc(var(--logo-o, 0.3) * var(--logo-dim, 1));
-  transform: scale(var(--logo-s, 1));
-  filter: blur(calc(var(--logo-blur, 0) * 1px));
+.footer-map ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-/* On a phone a service or town page's intro paragraph lands right on the logo's gold
-   lettering, so the logo is dimmer there to keep the words easy to read. */
-@media (max-width: 680px) {
-  .hero-page {
-    --logo-dim: 0.45;
-  }
+.footer-map li + li {
+  margin-top: 8px;
 }
 
-/* Then a band of warm light sweeps across the logo once, cut to the logo's own shape. */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: clamp(16px, 3vw, 32px) clamp(16px, 4vw, 32px);
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 44%, rgba(255, 236, 190, 0.5) 50%, transparent 56%)
-    var(--shine-x, 150%) 0 / 250% 100% no-repeat;
-  -webkit-mask: url("logo.webp") center / contain no-repeat;
-  mask: url("logo.webp") center / contain no-repeat;
-  opacity: var(--shine-o, 0);
-  pointer-events: none;
+.footer-map a {
+  text-decoration: none;
+  transition: color 0.2s;
 }
 
-/* ----- Solid buttons: polished gold, with a glint of light sweeping across every 3 seconds -----
-   A gold gradient with a light top edge, a soft amber glow and a faint ring, like a lit badge. */
-.button:not(.button-ghost) {
-  border: 1px solid #ffd666;
-  background-image: linear-gradient(180deg, #ffd34d 0%, var(--accent) 55%, #e09a00 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 6px 18px rgba(245, 179, 1, 0.35),
-    0 0 0 4px rgba(245, 179, 1, 0.12);
+.footer-map a:hover {
+  color: var(--text);
 }
 
-.button:not(.button-ghost)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%)
-    0 0 / 250% 100% no-repeat;
-  animation: glint 3s ease-in-out infinite;
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
 }
 
-@keyframes glint {
-  0%, 60% { background-position: 150% 0; }
-  100%    { background-position: -100% 0; }
+.footer-inner p {
+  margin: 0;
 }
 
-.button:not(.button-ghost):hover {
-  background-image: linear-gradient(180deg, #ffdd70 0%, var(--accent-hover) 55%, #eba600 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 10px 28px rgba(245, 179, 1, 0.5),
-    0 0 0 6px rgba(245, 179, 1, 0.16);
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
 }
 
-/* The header's Call now: the same shine with a smaller glow to fit the header. */
-.button-small:not(.button-ghost) {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 4px 14px rgba(245, 179, 1, 0.35),
-    0 0 0 3px rgba(245, 179, 1, 0.12);
+.footer-legal a,
+.cookie-settings {
+  display: inline-block;
+  padding: 11px 0;
+  margin: -11px 0;
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* "See every town we serve" stands alone in its section, so it's a little bigger. */
-#area .button {
-  padding: 16px 30px;
+.cookie-settings {
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
 }
 
-/* ----- Outline buttons (Text a photo): frosted glass with a shadow ----- */
-.button-ghost {
-  color: var(--text-on-ink);
-  background-color: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+.footer-legal a:hover,
+.cookie-settings:hover {
+  color: var(--accent);
 }
 
-.button-ghost:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: var(--volt);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 24px rgba(245, 179, 1, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+.cookie-settings[hidden] {
+  display: none;
 }
 
-/* ----- Cards: see-through, with a shadow and amber light running round the edge -----
-   Every card is frosted glass: a see-through fill with a light blur and a soft shadow.
-   ::before is a band of light spinning round the edge, drawn as a ring only (the mask cuts
-   out the middle) so the inside stays clear. It's always on, softly; hovering brightens it
-   and lifts the card. On light sections the glass is a pale wash of the card colour; on the
-   dark ones it's a faint white. */
-.service-card,
-.contact-card {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--glass);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: var(--glass-shadow);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
-}
-
-.service-card {
-  --glass: color-mix(in srgb, var(--card) 62%, transparent);
-  --glass-shadow: 0 12px 32px rgba(17, 22, 29, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  --ring: rgba(245, 179, 1, 0.35);
-}
-
-.contact-card {
-  --glass: rgba(255, 255, 255, 0.05);
-  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --ring: rgba(255, 255, 255, 0.14);
-}
-
-.service-card::before,
-.contact-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  padding: 1px;
-  border-radius: inherit;
-  background:
-    conic-gradient(from var(--spin),
-      transparent 0deg, var(--volt) 40deg, var(--volt-spark) 60deg, var(--volt-hot) 80deg,
-      transparent 120deg, transparent 360deg),
-    var(--ring);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.7;
-  animation: spin 7s linear infinite;
-  transition: opacity 0.3s ease;
-}
-
-/* A service card keeps its solid amber bar along the top, following the rounded corners. */
-.service-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(var(--accent) 0 4px, transparent 4px);
-}
-
-/* Each card's light starts at a different spot, so they don't all circle in step. */
-.service-columns > :nth-child(2)::before,
-.contact-grid > :nth-child(2)::before,
-.reasons > :nth-child(2)::before { animation-delay: -1.75s; }
-.service-columns > :nth-child(3)::before,
-.contact-grid > :nth-child(3)::before,
-.reasons > :nth-child(3)::before { animation-delay: -3.5s; }
-.service-columns > :nth-child(4)::before,
-.contact-grid > :nth-child(4)::before,
-.reasons > :nth-child(4)::before { animation-delay: -5.25s; }
-
-@keyframes spin {
-  to { --spin: 360deg; }
-}
-
-@media (hover: hover) {
-  .service-card:hover {
-    background-color: color-mix(in srgb, var(--card) 78%, transparent);
-  }
-
-  a.contact-card:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .service-card:hover,
-  a.contact-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--glass-shadow), 0 0 40px rgba(245, 179, 1, 0.22);
-  }
-
-  .service-card:hover::before,
-  a.contact-card:hover::before {
-    opacity: 1;
-  }
-}
-
-/* ----- Remodel steps: the numbers pulse one after another, like current moving down a line ----- */
-.steps li:nth-child(2) .step-number { animation-delay: 1s; }
-.steps li:nth-child(3) .step-number { animation-delay: 2s; }
-.steps li:nth-child(4) .step-number { animation-delay: 3s; }
-
-@keyframes charge {
-  0%, 30%, 100% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0); }
-  12%           { box-shadow: 0 0 0 6px rgba(245, 179, 1, 0.25), 0 0 24px rgba(245, 179, 1, 0.6); }
-}
-
-/* ----- FAQ: an open answer gets a lit edge ----- */
-.faq[open],
-.faq:hover {
-  border-color: var(--volt);
-  box-shadow: 0 0 24px rgba(245, 179, 1, 0.15);
-}
-
-/* ---------- Motion ----------
-   js/motion.js (run by GSAP) animates the page: the home hero lighting up, each service's icon
-   gesture, the menu, the FAQ, things rising into place on scroll and the phone call bar.
-   Everything is visible without it. The one exception: until the script marks the page
-   "motion-on", what's in the header and the hero's logo (on every page), the home page's tiles
-   and the phone call bar wait unseen, so they don't show and then jump. If the script never arrives, they appear anyway after 2 seconds.
-   Only for browsers that run scripts, and not for people who've asked for less motion. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(.motion-on) .brand,
-  html:not(.motion-on) .header-inner > .button-small,
-  html:not(.motion-on) .menu-button {
-    opacity: 0;
-    animation: show-anyway 0.4s 2s forwards;
-  }
-
-  html:not(.motion-on) .hero::before {
-    opacity: 0;
-    animation: logo-anyway 0.6s 2s forwards;
-  }
-
-  html:not(.motion-on) .hero-intro .picker-option,
-  html:not(.motion-on) .hero-intro .hero-call {
-    opacity: 0;
-    animation: show-anyway 0.4s 2s forwards;
-  }
-}
-
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 680px) {
-  html:not(.motion-on) .call-bar {
-    transform: translateY(110%);
-    animation: bar-anyway 0.4s 2s forwards;
-  }
-}
-
-@keyframes logo-anyway {
-  to { opacity: calc(0.3 * var(--logo-dim, 1)); }
-}
-
-@keyframes show-anyway {
-  to { opacity: 1; }
-}
-
-@keyframes bar-anyway {
-  to { transform: translateY(0); }
-}
-
-/* Pressing a button, tile or card pushes it in a little, so the tap registers. */
-.button:active,
-.picker-option:active,
-a.contact-card:active {
-  transform: translateY(0) scale(0.97);
-  transition-duration: 0.06s;
-}
-
-/* People who've asked their device for less motion: the lights stay on, but hold still. */
-@media (prefers-reduced-motion: reduce) {
-  .button::after,
-  .service-card::before,
-  .contact-card::before,
-  .step-number {
-    animation: none;
-  }
-
-  .button,
-  .service-card,
-  .contact-card,
-  .faq {
-    transition: none;
-  }
-}
 
 /* ---------- Phones ----------
-   Most visitors are on a phone, often standing in front of the problem. So: big buttons
-   that fill the width, shorter lists, less scrolling, and Call / Text always in thumb reach. */
-
-/* Only phones get the bottom bar; bigger screens have the header's Call now button in view. */
+   Most visitors are on a phone, often standing in front of the problem: buttons fill the
+   width, and Call / Text stay at the bottom of the screen in thumb reach. */
 .call-bar {
   display: none;
 }
 
 @media (max-width: 680px) {
-  .hero {
-    padding: 48px 0;
+  :root {
+    --header: 56px;
   }
 
-  .hero h1 {
-    font-size: clamp(2.25rem, 10.5vw, 3rem);
-  }
-
-  /* The two hero buttons stack and share one width, instead of two ragged sizes. */
   .hero-actions {
     flex-direction: column;
-    max-width: 360px;
-    margin-left: auto;
-    margin-right: auto;
+    align-items: stretch;
+    width: 100%;
+    max-width: 380px;
   }
 
-  .hero-actions .button {
-    text-align: center;
-  }
-
-  .service-card {
-    padding: 20px 16px;
-  }
-
-  /* Steps: one column joined by a short live wire, so it reads as a sequence. */
-  .steps {
-    gap: 0;
-    margin-top: 36px;
-  }
-
-  .steps li {
-    position: relative;
-    border-top: 0;
-    padding: 0 0 48px;
-  }
-
-  .steps li:last-child {
-    padding-bottom: 0;
-  }
-
-  .steps li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 1px);
-    bottom: 12px;
-    width: 2px;
-    height: 28px;
-    border-radius: 1px;
-    background: linear-gradient(180deg, transparent, var(--volt), var(--volt-spark), var(--volt), transparent)
-      0 0 / 100% 200%;
-    animation: current 1.6s linear infinite;
-  }
-
-  /* Site map: Services and About side by side, Contact underneath. */
   .footer-map {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 16px;
+    gap: 2rem 1rem;
   }
 
   .footer-map > :last-child {
@@ -1759,7 +1785,15 @@ a.contact-card:active {
   }
 
   .footer-map li + li {
-    margin-top: 10px;
+    margin-top: 0;
+  }
+
+  /* A full 44px thumb target on every footer link. */
+  .footer-map a,
+  .footer-inner a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 
   /* Room at the bottom so the call bar never covers the license line. */
@@ -1777,52 +1811,152 @@ a.contact-card:active {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    /* Same frosted glass as the header. */
-    background-color: rgba(17, 22, 29, 0.8);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-top: 1px solid var(--ink-line);
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
+    background: linear-gradient(0deg, rgba(11, 15, 20, 0.96), rgba(11, 15, 20, 0.82));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line);
   }
 
   .call-bar .button {
-    text-align: center;
-    padding: 12px 10px;
+    padding: 0.8rem 0.6rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand {
+    font-size: 1rem;
   }
 
-  /* js/motion.js keeps the bar below the screen until the hero's own buttons are gone.
-     Without it, the bar is just always there. */
+  .header-inner > .button-small {
+    padding: 0.6rem 0.9rem;
+    letter-spacing: 0.08em;
+  }
 }
 
-@keyframes current {
-  from { background-position: 0 100%; }
-  to   { background-position: 0 -100%; }
+
+/* ---------- Orb intro (home page) ----------
+   The first thing you see: a floating orb of amber light. It turns into the E&E logo, rests,
+   then flies into the gold of the "&" until the page shows through. js/motion.js draws it on a
+   canvas; this is only the cover it draws on. It only shows for browsers that run scripts and
+   haven't asked for less motion; if the script never takes over, it fades away by itself. */
+.orb-intro {
+  display: none;
 }
 
-/* Less motion: the wire stays lit. */
-@media (prefers-reduced-motion: reduce) {
-  .steps li::after {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .orb-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: block;
+    overflow: hidden;
+    background:
+      radial-gradient(40% 40% at 50% 50%, rgba(245, 179, 1, 0.08), transparent 70%),
+      var(--bg);
+    animation: intro-anyway 0.5s 4s forwards;
+  }
+
+  .orb-intro.is-live {
     animation: none;
   }
 }
 
-/* ---------- Taste pass (2026-11-27) ---------- */
+.orb-intro canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
-/* Phones: footer links get a full 44px thumb target, so a tap never lands on the neighbour. */
-@media (max-width: 680px) {
-  .footer-map a,
-  .footer-inner a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+/* The sharp logo the particles hand over to; the zoom scales this. */
+.orb-intro img {
+  position: absolute;
+  max-width: none;
+  will-change: transform;
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes intro-anyway {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* The page doesn't scroll underneath while it plays. */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden;
+}
+
+
+/* ---------- Motion ----------
+   Until js/motion.js marks the page "motion-on", the header's contents and the inner pages' logo
+   wait unseen, so they don't show and then jump. If the script never arrives they appear after
+   2 seconds. Only for browsers that run scripts and haven't asked for less motion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-on) .brand,
+  html:not(.motion-on) .header-links,
+  html:not(.motion-on) .header-status,
+  html:not(.motion-on) .header-inner > .button-small,
+  html:not(.motion-on) .menu-button {
+    opacity: 0;
+    animation: show-anyway 0.4s 2s forwards;
   }
 
-  .footer-map li + li {
-    margin-top: 0;
+  html:not(.motion-on) .hero-logo {
+    opacity: 0;
+    animation: show-anyway 0.6s 2s forwards;
   }
 }
 
-/* While the cookie banner is up, the page gets room at the bottom so it never hides the last lines. */
-body:has(.consent:not([hidden])) {
-  padding-bottom: 180px;
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 680px) {
+  html:not(.motion-on) .call-bar {
+    transform: translateY(110%);
+    animation: bar-anyway 0.4s 2s forwards;
+  }
+}
+
+@keyframes show-anyway {
+  to { opacity: 1; }
+}
+
+@keyframes bar-anyway {
+  to { transform: translateY(0); }
+}
+
+/* Less motion: everything holds still and appears at once. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .status-dot::after,
+  .hero-scroll,
+  .hero-intro h1 .t-grad {
+    animation: none;
+  }
+
+  .button,
+  .contact-card,
+  .town,
+  .faq,
+  .picker-option,
+  .menu-button .bar,
+  .faq summary::after {
+    transition: none;
+  }
+
+  .brand-name em,
+  .hero-logo-art {
+    transition: none;
+  }
+
+  .brand:hover .brand-name em {
+    transform: none;
+  }
+
+  .button:hover,
+  a.contact-card:hover,
+  .town:hover {
+    transform: none;
+  }
 }

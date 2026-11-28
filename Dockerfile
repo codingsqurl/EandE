@@ -33,7 +33,7 @@ WORKDIR /srv
 # and the checklists never reach the live server, and neither does the source code.
 COPY --from=build /build/classes/ classes/
 COPY --from=build /build/br/ br/
-COPY *.html style.css favicon.svg logo.webp apple-touch-icon.png og-image.png robots.txt sitemap.xml ./
+COPY *.html style.css favicon.svg logo.webp apple-touch-icon.png og-image.png robots.txt sitemap.xml space-grotesk.woff2 plex-mono.woff2 ./
 # The motion: GSAP and js/motion.js.
 COPY js/ js/
 

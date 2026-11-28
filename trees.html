@@ -48,8 +48,16 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="E&amp;E home">
-          <span class="brand-name">E&amp;E <span>Property Maintenance &amp; Home Improvement, LLC</span></span>
+          <span class="brand-name">E<em>&amp;</em>E <span>Property Maintenance &amp; Home Improvement, LLC</span></span>
         </a>
+        <!-- Wide screens: the main pages as small capitals, like the portfolio's nav. -->
+        <ul class="header-links">
+          <li><a href="./#services">Services</a></li>
+          <li><a href="areas">Areas</a></li>
+          <li><a href="faq">FAQ</a></li>
+          <li><a href="./#contact">Contact</a></li>
+        </ul>
+        <span class="header-status"><span class="status-dot" aria-hidden="true"></span>Emergency calls anytime</span>
         <a class="button button-small" href="tel:+17208381503">Call now</a>
         <!-- Hamburger menu. A built-in popover, so it opens and closes with no JavaScript;
              tapping outside it or pressing Esc closes it. -->
@@ -104,6 +112,9 @@
     <main id="main">
 
       <section class="hero hero-page">
+        <!-- The E&E logo. Hover it: it leans towards the pointer, a light follows the pointer
+             across it and a band of light sweeps over it (style.css, "Hero logo"; js/motion.js). -->
+        <div class="hero-logo" aria-hidden="true"><div class="hero-logo-art"></div></div>
         <div class="container hero-inner">
           <a class="back-link" href="./#services">All services</a>
           <h1>Tree trimming and removal.</h1>
@@ -117,24 +128,114 @@
 
       <section class="section">
         <div class="container">
+          <p class="t-label">Services</p>
           <h2>What we handle.</h2>
           <!-- PLACEHOLDER: confirm this list with the owner -->
+          <!-- From Uiverse.io by ElSombrero2 - https://uiverse.io/ElSombrero2/tricky-robin-67
+               MIT License, Copyright (c) ElSombrero2 (Rakotondrasoa Nirilala)
+               The flip card: the side you see first has the card's number and name inside a
+               border of light that circles round it; hovering, tapping or tabbing to it turns it
+               over to the words, on glass over floating blobs of amber light (style.css, "Flip cards"). -->
           <div class="service-columns">
-            <article class="service-card">
-              <h3>Trimming and pruning</h3>
-              <p>Branches cut back from the roof, the driveway and the neighbor's yard, with dead wood taken out.</p>
+            <article class="flip-card service-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">01</span>
+                    <h3>Trimming and pruning</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Included</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Trimming and pruning</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>Branches cut back from the roof, the driveway and the neighbor's yard, with dead wood taken out.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </article>
-            <article class="service-card">
-              <h3>Tree removal</h3>
-              <p>Dead, dying or unwanted trees taken down safely, in sections when space is tight.</p>
+            <article class="flip-card service-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">02</span>
+                    <h3>Tree removal</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Included</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Tree removal</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>Dead, dying or unwanted trees taken down safely, in sections when space is tight.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </article>
-            <article class="service-card">
-              <h3>Storm cleanup</h3>
-              <p>Fallen limbs and storm damage cleared quickly. A limb on the roof is an urgent call, so call us.</p>
+            <article class="flip-card service-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">03</span>
+                    <h3>Storm cleanup</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Included</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Storm cleanup</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>Fallen limbs and storm damage cleared quickly. A limb on the roof is an urgent call, so call us.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </article>
-            <article class="service-card">
-              <h3>Hauling</h3>
-              <p>Branches, trunks and debris loaded up and taken away, so the yard is clean when we leave.</p>
+            <article class="flip-card service-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">04</span>
+                    <h3>Hauling</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Included</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Hauling</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>Branches, trunks and debris loaded up and taken away, so the yard is clean when we leave.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </article>
           </div>
           <p class="nudge">See your job here? <a href="tel:+17208381503">Call</a> or <a href="sms:+17208381503">text a photo</a> to (720)&nbsp;838-1503.</p>
@@ -143,27 +244,113 @@
 
       <section id="steps" class="section section-dark">
         <div class="container">
+          <p class="t-label">Process</p>
           <h2>How it works.</h2>
+          <!-- From Uiverse.io by ElSombrero2 - https://uiverse.io/ElSombrero2/tricky-robin-67
+               MIT License, Copyright (c) ElSombrero2 (Rakotondrasoa Nirilala)
+               The flip card: the side you see first has the card's number and name inside a
+               border of light that circles round it; hovering, tapping or tabbing to it turns it
+               over to the words, on glass over floating blobs of amber light (style.css, "Flip cards"). -->
           <ol class="steps" aria-label="How a job works">
-            <li>
-              <span class="step-number" aria-hidden="true">1</span>
-              <h3>Call or text</h3>
-              <p>Tell us what's going on. A photo helps us price it quickly.</p>
+            <li class="flip-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">01</span>
+                    <h3>Call or text</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Step 1</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Call or text</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>Tell us what's going on. A photo helps us price it quickly.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </li>
-            <li>
-              <span class="step-number" aria-hidden="true">2</span>
-              <h3>Free estimate</h3>
-              <p>You'll know the cost and the timeline before any work starts. Repairs start with a $150 diagnostic, which goes toward the final price.</p>
+            <li class="flip-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">02</span>
+                    <h3>Free estimate</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Step 2</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Free estimate</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>You'll know the cost and the timeline before any work starts. Repairs start with a $150 diagnostic, which goes toward the final price.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </li>
-            <li>
-              <span class="step-number" aria-hidden="true">3</span>
-              <h3>The work</h3>
-              <p>Our own crew does the job, and we keep you posted along the way.</p>
+            <li class="flip-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">03</span>
+                    <h3>The work</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Step 3</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>The work</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>Our own crew does the job, and we keep you posted along the way.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </li>
-            <li>
-              <span class="step-number" aria-hidden="true">4</span>
-              <h3>Clean up</h3>
-              <p>We haul away the mess and walk you through what we did.</p>
+            <li class="flip-card" tabindex="0">
+              <div class="flip-card-inner">
+                <div class="flip-card-back">
+                  <div class="flip-card-back-content">
+                    <span class="flip-card-number" aria-hidden="true">04</span>
+                    <h3>Clean up</h3>
+                    <strong class="flip-card-hint" aria-hidden="true"><span class="hint-hover">Hover to read</span><span class="hint-tap">Tap to read</span></strong>
+                  </div>
+                </div>
+                <div class="flip-card-front">
+                  <div class="flip-card-blobs" aria-hidden="true">
+                    <div class="flip-card-circle"></div>
+                    <div class="flip-card-circle flip-card-circle-right"></div>
+                    <div class="flip-card-circle flip-card-circle-bottom"></div>
+                  </div>
+                  <div class="flip-card-front-content">
+                    <small class="flip-card-badge" aria-hidden="true">Step 4</small>
+                    <div class="flip-card-description">
+                      <div class="flip-card-title" aria-hidden="true"><strong>Clean up</strong><svg class="flip-card-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 27l-9-6.75L7 27V4h18z" /></svg></div>
+                      <p>We haul away the mess and walk you through what we did.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </li>
           </ol>
           <p class="nudge">Step one takes a minute: <a href="tel:+17208381503">Call</a> or <a href="sms:+17208381503">text a photo</a> to (720)&nbsp;838-1503.</p>
@@ -172,6 +359,7 @@
 
       <section class="section section-alt">
         <div class="container">
+          <p class="t-label">More services</p>
           <nav class="picker" aria-labelledby="picker-question">
             <h2 id="picker-question" class="picker-question">Need something else?</h2>
             <div class="picker-options">
@@ -207,7 +395,8 @@
 
       <section id="contact" class="section contact">
         <div class="container">
-          <h2>Tell us about the job.</h2>
+          <p class="t-label">Contact</p>
+          <h2>Tell us about <span class="t-grad">the job.</span></h2>
           <p class="lead">Call or text for a free estimate. A photo of the job helps us give you a quick, honest price.</p>
           <div class="contact-grid">
             <a class="contact-card" href="tel:+17208381503">

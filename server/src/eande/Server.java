@@ -87,6 +87,9 @@ public final class Server {
             "og-image.png", 60 * 60 * 24,
             "robots.txt", 60 * 60 * 24,     // 1 day
             "sitemap.xml", 60 * 60 * 24,    // 1 day
+            // The two typefaces (the same files as the portfolio's). Fonts never change, so 30 days.
+            "space-grotesk.woff2", 60 * 60 * 24 * 30,
+            "plex-mono.woff2", 60 * 60 * 24 * 30,
             // GSAP, for the motion. The version is in the name, so a browser may keep it a year.
             GSAP, 60 * 60 * 24 * 365,
             SCROLL_TRIGGER, 60 * 60 * 24 * 365);
@@ -97,6 +100,7 @@ public final class Server {
             "png", "image/png",
             "jpg", "image/jpeg",
             "webp", "image/webp",
+            "woff2", "font/woff2",
             "txt", "text/plain; charset=utf-8",
             "xml", "application/xml; charset=utf-8",
             "css", "text/css; charset=utf-8",

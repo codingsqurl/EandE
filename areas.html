@@ -49,8 +49,16 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="E&amp;E home">
-          <span class="brand-name">E&amp;E <span>Property Maintenance &amp; Home Improvement, LLC</span></span>
+          <span class="brand-name">E<em>&amp;</em>E <span>Property Maintenance &amp; Home Improvement, LLC</span></span>
         </a>
+        <!-- Wide screens: the main pages as small capitals, like the portfolio's nav. -->
+        <ul class="header-links">
+          <li><a href="./#services">Services</a></li>
+          <li><a href="areas">Areas</a></li>
+          <li><a href="faq">FAQ</a></li>
+          <li><a href="./#contact">Contact</a></li>
+        </ul>
+        <span class="header-status"><span class="status-dot" aria-hidden="true"></span>Emergency calls anytime</span>
         <a class="button button-small" href="tel:+17208381503">Call now</a>
         <!-- Hamburger menu. A built-in popover, so it opens and closes with no JavaScript;
              tapping outside it or pressing Esc closes it. -->
@@ -105,7 +113,11 @@
     <main id="main">
 
       <section class="hero hero-page">
+        <!-- The E&E logo. Hover it: it leans towards the pointer, a light follows the pointer
+             across it and a band of light sweeps over it (style.css, "Hero logo"; js/motion.js). -->
+        <div class="hero-logo" aria-hidden="true"><div class="hero-logo-art"></div></div>
         <div class="container hero-inner">
+          <p class="t-label">Service area</p>
           <h1>Where we work.</h1>
           <p class="lead">From Denver to Colorado Springs and Aspen: El Paso County, the towns along I-25 and every mountain town in between.</p>
           <div class="hero-actions">
@@ -117,6 +129,7 @@
 
       <section class="section">
         <div class="container">
+          <p class="t-label">Service area</p>
           <h2>Denver, the Springs and the mountains.</h2>
           <p class="lead">Our service area runs up I-25 from the Springs to Denver, and west along Highway 24 over the mountains to Aspen.</p>
           <!-- A Google map in a frame, so the page still needs no JavaScript of its own. The server lets
@@ -134,6 +147,7 @@
            Confirm these towns with the owner (and the matching list in index.html's structured data). -->
       <section class="section section-alt">
         <div class="container">
+          <p class="t-label">Towns</p>
           <h2>Colorado Springs and El Paso County.</h2>
           <div class="towns">
             <a class="town" href="colorado-springs">
@@ -264,7 +278,8 @@
 
       <section id="contact" class="section contact">
         <div class="container">
-          <h2>Tell us about the job.</h2>
+          <p class="t-label">Contact</p>
+          <h2>Tell us about <span class="t-grad">the job.</span></h2>
           <p class="lead">Call or text for a free estimate. A photo of the job helps us give you a quick, honest price.</p>
           <div class="contact-grid">
             <a class="contact-card" href="tel:+17208381503">

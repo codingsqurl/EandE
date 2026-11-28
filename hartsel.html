@@ -49,8 +49,16 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="./" aria-label="E&amp;E home">
-          <span class="brand-name">E&amp;E <span>Property Maintenance &amp; Home Improvement, LLC</span></span>
+          <span class="brand-name">E<em>&amp;</em>E <span>Property Maintenance &amp; Home Improvement, LLC</span></span>
         </a>
+        <!-- Wide screens: the main pages as small capitals, like the portfolio's nav. -->
+        <ul class="header-links">
+          <li><a href="./#services">Services</a></li>
+          <li><a href="areas">Areas</a></li>
+          <li><a href="faq">FAQ</a></li>
+          <li><a href="./#contact">Contact</a></li>
+        </ul>
+        <span class="header-status"><span class="status-dot" aria-hidden="true"></span>Emergency calls anytime</span>
         <a class="button button-small" href="tel:+17208381503">Call now</a>
         <!-- Hamburger menu. A built-in popover, so it opens and closes with no JavaScript;
              tapping outside it or pressing Esc closes it. -->
@@ -105,6 +113,9 @@
     <main id="main">
 
       <section class="hero hero-page">
+        <!-- The E&E logo. Hover it: it leans towards the pointer, a light follows the pointer
+             across it and a band of light sweeps over it (style.css, "Hero logo"; js/motion.js). -->
+        <div class="hero-logo" aria-hidden="true"><div class="hero-logo-art"></div></div>
         <div class="container hero-inner">
           <a class="back-link" href="areas">All areas</a>
           <h1>Hartsel.</h1>
@@ -119,6 +130,7 @@
 
       <section class="section">
         <div class="container">
+          <p class="t-label">Map</p>
           <h2>Where Hartsel is.</h2>
           <!-- A Google map searched for the town, which outlines its boundary. -->
           <iframe class="map-frame" src="https://www.google.com/maps?q=Hartsel%2C+CO&amp;output=embed"
@@ -130,6 +142,7 @@
 
       <section class="section section-alt">
         <div class="container">
+          <p class="t-label">Services</p>
           <nav class="picker" aria-labelledby="picker-question">
             <h2 id="picker-question" class="picker-question">What do you need help with in Hartsel?</h2>
             <div class="picker-options">
@@ -165,7 +178,8 @@
 
       <section id="contact" class="section contact">
         <div class="container">
-          <h2>Tell us about the job.</h2>
+          <p class="t-label">Contact</p>
+          <h2>Tell us about <span class="t-grad">the job.</span></h2>
           <p class="lead">Call or text for a free estimate. A photo of the job helps us give you a quick, honest price.</p>
           <div class="contact-grid">
             <a class="contact-card" href="tel:+17208381503">

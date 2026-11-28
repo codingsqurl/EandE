@@ -26,7 +26,7 @@ if [ "$1" = "pages" ]; then
   # so this is only a test copy. The noindex tag keeps Google from listing it next to the real site.
   rm -rf build-pages
   mkdir build-pages
-  cp style.css favicon.svg logo.webp apple-touch-icon.png og-image.png build-pages/
+  cp style.css favicon.svg logo.webp apple-touch-icon.png og-image.png space-grotesk.woff2 plex-mono.woff2 build-pages/
   # Only the scripts the pages load, never anything else that lands in js/.
   mkdir build-pages/js
   cp js/gsap-3.12.5.min.js js/ScrollTrigger-3.12.5.min.js js/motion.js js/analytics.js js/nudge.js build-pages/js/
