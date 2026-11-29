@@ -26,9 +26,26 @@ if [ "$1" = "pages" ]; then
   # so this is only a test copy. The noindex tag keeps Google from listing it next to the real site.
   rm -rf build-pages
   mkdir build-pages
-  cp 404.html style.css favicon.svg apple-touch-icon.png og-image.png build-pages/
-  awk '{ print } /<meta charset="UTF-8">/ { print "    <meta name=\"robots\" content=\"noindex\">" }' \
-    index.html > build-pages/index.html
+  cp style.css favicon.svg logo.webp apple-touch-icon.png og-image.png space-grotesk.woff2 plex-mono.woff2 build-pages/
+  # Only the scripts the pages load, never anything else that lands in js/.
+  mkdir build-pages/js
+  cp js/gsap-3.12.5.min.js js/ScrollTrigger-3.12.5.min.js js/intro.js js/motion.js js/analytics.js js/nudge.js build-pages/js/
+  # Like the Java server, add the stylesheet's fingerprint to its link, so phones fetch the new
+  # styles after every publish instead of reusing a saved copy. GitHub Pages serves
+  # electrical.html at /electrical, so the links between pages work there too.
+  version="$(shasum style.css | cut -c1-8)"
+  intro="$(shasum js/intro.js | cut -c1-8)"
+  motion="$(shasum js/motion.js | cut -c1-8)"
+  analytics="$(shasum js/analytics.js | cut -c1-8)"
+  nudge="$(shasum js/nudge.js | cut -c1-8)"
+  for page in *.html; do
+    awk '{ print } /<meta charset="UTF-8">/ { print "    <meta name=\"robots\" content=\"noindex\">" }' \
+      "$page" | sed -e "s|href=\"style.css\"|href=\"style.css?v=$version\"|" \
+        -e "s|src=\"js/intro.js\"|src=\"js/intro.js?v=$intro\"|" \
+        -e "s|src=\"js/motion.js\"|src=\"js/motion.js?v=$motion\"|" \
+        -e "s|src=\"js/analytics.js\"|src=\"js/analytics.js?v=$analytics\"|" \
+        -e "s|src=\"js/nudge.js\"|src=\"js/nudge.js?v=$nudge\"|" > "build-pages/$page"
+  done
   touch build-pages/.nojekyll
   # The gh-pages branch holds only the latest copy, so it's replaced each time.
   origin="$(git remote get-url origin)"
@@ -42,4 +59,13 @@ fi
 # Compile every .java file into build/. It takes a second or two.
 rm -rf build
 javac -d build --release 21 $(find server/src -name '*.java')
+
+# Squash the site's text with Brotli ahead of time (brew install brotli). Without it,
+# or for a file edited while the server runs, the server falls back to gzip.
+rm -rf br
+if command -v brotli > /dev/null; then
+  java -cp build eande.Server brotli-sources
+  brotli -q 11 --rm br/*
+fi
+
 HOST="${HOST:-127.0.0.1}" PORT="${PORT:-8001}" exec java -cp build eande.Server

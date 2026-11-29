@@ -11,12 +11,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.zip.GZIPOutputStream;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * The E&E website's server.
@@ -29,7 +35,7 @@ import java.util.zip.GZIPOutputStream;
  *
  *     ./run.sh
  *
- * then open http://127.0.0.1:8000
+ * then open http://127.0.0.1:8001
  */
 public final class Server {
     private Server() {}
@@ -38,32 +44,89 @@ public final class Server {
     // server is started from, unless SITE_DIR says otherwise.
     static final Path SITE = Path.of(envOr("SITE_DIR", System.getProperty("user.dir")));
 
-    // Only these files are ever served. Everything else in the repo (README, notes,
-    // the server's own code) stays private, even if someone guesses its name.
-    // The number is how many seconds a browser may keep its copy.
+    // The towns served, each with its own page (woodland-park.html at /woodland-park), which the
+    // areas page links to. Each shows a Google map outlining the town.
+    static final List<String> TOWNS = List.of(
+            "colorado-springs", "manitou-springs", "fountain", "security-widefield", "monument", "falcon", "peyton",
+            "cascade", "green-mountain-falls", "woodland-park", "divide", "florissant", "lake-george", "hartsel",
+            "buena-vista", "twin-lakes", "aspen",
+            "castle-rock", "castle-pines", "parker", "lone-tree", "highlands-ranch", "centennial",
+            "littleton", "englewood", "aurora", "lakewood", "denver");
+
+    // The site's pages: the address, then the file it comes from. The home page's question
+    // bar ("What do you need help with?") links to one page for each service; the questions
+    // and the towns served have pages of their own.
+    static final Map<String, String> PAGES = pages();
+
+    private static Map<String, String> pages() {
+        Map<String, String> pages = orderedMap(
+                "/", "index.html",
+                "/electrical", "electrical.html",
+                "/maintenance", "maintenance.html",
+                "/trees", "trees.html",
+                "/concrete", "concrete.html",
+                "/remodels", "remodels.html",
+                "/faq", "faq.html",
+                "/privacy", "privacy.html",
+                "/areas", "areas.html");
+        for (String town : TOWNS) {
+            pages.put("/" + town, town + ".html");
+        }
+        return pages;
+    }
+
+    // GSAP, which runs the motion (js/motion.js), as downloaded from npm.
+    static final String GSAP = "js/gsap-3.12.5.min.js";
+    static final String SCROLL_TRIGGER = "js/ScrollTrigger-3.12.5.min.js";
+
+    // Only these files are ever served, besides the pages, the stylesheet and the site's own
+    // scripts. Everything else in the repo (README, notes, the server's own code) stays
+    // private, even if someone guesses its name. The number is how many seconds a browser
+    // may keep its copy.
     static final Map<String, Integer> PUBLIC_FILES = Map.of(
             "favicon.svg", 60 * 60 * 24,    // 1 day
+            "logo.webp", 60 * 60 * 24,
             "apple-touch-icon.png", 60 * 60 * 24,
             "og-image.png", 60 * 60 * 24,
             "robots.txt", 60 * 60 * 24,     // 1 day
-            "sitemap.xml", 60 * 60 * 24);   // 1 day
+            "sitemap.xml", 60 * 60 * 24,    // 1 day
+            // The two typefaces (the same files as the portfolio's). Fonts never change, so 30 days.
+            "space-grotesk.woff2", 60 * 60 * 24 * 30,
+            "plex-mono.woff2", 60 * 60 * 24 * 30,
+            // GSAP, for the motion. The version is in the name, so a browser may keep it a year.
+            GSAP, 60 * 60 * 24 * 365,
+            SCROLL_TRIGGER, 60 * 60 * 24 * 365);
 
     static final Map<String, String> CONTENT_TYPES = Map.of(
+            "js", "text/javascript; charset=utf-8",
             "svg", "image/svg+xml",
             "png", "image/png",
             "jpg", "image/jpeg",
             "webp", "image/webp",
+            "woff2", "font/woff2",
             "txt", "text/plain; charset=utf-8",
             "xml", "application/xml; charset=utf-8",
             "css", "text/css; charset=utf-8",
             "html", "text/html; charset=utf-8");
 
-    // The browser's safety rules: only load files from this site, never run scripts,
-    // and never let another site show this one inside a frame.
-    static final String CSP = "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; "
+    // Google Analytics (js/analytics.js, only after a visitor accepts the cookie banner) loads
+    // Google's tag from here, and the tag reports to these addresses.
+    static final String GOOGLE_TAG = "https://www.googletagmanager.com";
+    static final String GOOGLE_REPORTS = "https://*.google-analytics.com https://*.analytics.google.com "
+            + "https://*.googletagmanager.com";
+
+    // The browser's safety rules: only load files from this site, run only this site's own script
+    // files (the motion and analytics, in js/; never code written into a page) plus Google's
+    // analytics tag, and never let another site show this one inside a frame.
+    static final String CSP = "default-src 'self'; img-src 'self' " + GOOGLE_REPORTS + "; style-src 'self'; "
+            + "script-src 'self' " + GOOGLE_TAG + "; connect-src 'self' " + GOOGLE_REPORTS + "; "
             + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
     // The 404 page keeps its styles inside itself, so it also needs inline styles allowed.
-    static final String CSP_404 = CSP.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'");
+    // It has no motion or analytics, so it runs no scripts and contacts no one else.
+    static final String CSP_404 = "default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; "
+            + "script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    // The areas page and the town pages show a Google map in a frame, so they alone may load frames from google.com.
+    static final String CSP_MAPS = CSP + "; frame-src https://www.google.com";
 
     static final Map<String, String> SECURITY_HEADERS = orderedMap(
             "Content-Security-Policy", CSP,
@@ -78,7 +141,7 @@ public final class Server {
             "Cross-Origin-Resource-Policy", "same-origin",
             // Older browsers that don't understand frame-ancestors in the CSP.
             "X-Frame-Options", "DENY",
-            "Strict-Transport-Security", "max-age=31536000");
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains");
 
     // Files other sites are meant to show, like the preview a chat app draws for a shared link.
     static final Set<String> SHAREABLE = Set.of("og-image.png", "apple-touch-icon.png");
@@ -86,18 +149,76 @@ public final class Server {
     // Text responses at least this big are squashed before sending, so pages download faster.
     static final int GZIP_MIN_SIZE = 500;
 
+    // Brotli squashes text about a fifth smaller than gzip, but Java can't write it. So the
+    // build squashes the site's text ahead of time (./run.sh and the Dockerfile run the
+    // brotli program) into br/, naming each file after a fingerprint of the text inside.
+    // A file edited after the build has a new fingerprint, so it falls back to gzip.
+    static final Path BROTLI = SITE.resolve("br");
+    static Path brotliFile(byte[] body) {
+        return BROTLI.resolve(sha256(body).substring(0, 16) + ".br");
+    }
+    /** The unsquashed copy the brotli program reads, which it replaces with brotliFile. */
+    static Path brotliSource(byte[] body) {
+        return BROTLI.resolve(sha256(body).substring(0, 16));
+    }
+
+    // ---------- Public fingerprints ----------
+    // The fingerprints visitors see (the ETag header and the ?v= on the stylesheet and scripts)
+    // are keyed hashes (HMAC-SHA256) made with a secret only the server knows, so nobody can
+    // match one to a plain SHA-256 of a file. Set the key once on Fly with:
+    //
+    //     fly secrets set HASH_KEY=$(openssl rand -hex 32)
+    //
+    // Without HASH_KEY (running locally, say) the server makes up a key each time it starts.
+    // That works, but every restart changes the fingerprints, so browsers fetch everything again.
+    // The br/ filenames stay plain SHA-256: they never leave the server, and the build has no key.
+    static final byte[] HASH_KEY = hashKey(System.getenv("HASH_KEY"));
+
+    static byte[] hashKey(String value) {
+        if (value == null || value.isBlank()) {
+            byte[] key = new byte[32];
+            new SecureRandom().nextBytes(key);
+            return key;
+        }
+        if (value.length() < 32) {
+            throw new IllegalStateException("HASH_KEY should be at least 32 characters: openssl rand -hex 32");
+        }
+        return value.getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** The keyed fingerprint of some text, as hex. */
+    static String tag(byte[] data) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(HASH_KEY, "HmacSHA256"));
+            return HexFormat.of().formatHex(mac.doFinal(data));
+        } catch (Exception error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
     // ---------- The stylesheet ----------
     // Its address includes a fingerprint of its contents (style.css?v=1a2b3c4d), so
     // browsers can keep it for a year. When the file changes, so does the address.
     static final Path STYLE_CSS = SITE.resolve("style.css");
     static String styleVersion() {
-        return sha256(read(STYLE_CSS)).substring(0, 8);
+        return file(STYLE_CSS).tag().substring(0, 8);
+    }
+
+    // The site's own scripts work the same way: js/motion.js?v=1a2b3c4d.
+    static final List<String> OWN_SCRIPTS = List.of("js/intro.js", "js/motion.js", "js/analytics.js", "js/nudge.js");
+    static String scriptVersion(String file) {
+        return file(SITE.resolve(file)).tag().substring(0, 8);
     }
 
     // With -Deande.quiet=true the server doesn't log each request, so test output stays readable.
     static final boolean QUIET = Boolean.getBoolean("eande.quiet");
 
     public static void main(String[] args) throws IOException {
+        if (args.length > 0 && args[0].equals("brotli-sources")) {
+            writeBrotliSources();
+            return;
+        }
         int port = Integer.parseInt(envOr("PORT", "8080"));
         String host = envOr("HOST", "0.0.0.0");
 
@@ -109,6 +230,7 @@ public final class Server {
 
     /** Starts the server. Port 0 picks any free port, which the tests use. */
     static HttpServer start(String host, int port) throws IOException {
+        checkSiteFiles();
         limitSlowConnections();
         HttpServer server = HttpServer.create(new InetSocketAddress(host, port), 0);
         server.createContext("/", Server::handle);
@@ -116,6 +238,23 @@ public final class Server {
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();
         return server;
+    }
+
+    /**
+     * Refuses to start if a file the site needs is missing (or SITE_DIR points at the wrong
+     * folder). Otherwise the server would start, pass Fly's health check, and answer every
+     * page with an error.
+     */
+    static void checkSiteFiles() {
+        List<Path> needed = new ArrayList<>();
+        PAGES.values().forEach(page -> needed.add(SITE.resolve(page)));
+        OWN_SCRIPTS.forEach(script -> needed.add(SITE.resolve(script)));
+        PUBLIC_FILES.keySet().forEach(name -> needed.add(SITE.resolve(name)));
+        needed.add(STYLE_CSS);
+        needed.add(SITE.resolve("404.html"));
+        for (Path path : needed) {
+            read(path); // throws, naming the file, if it can't be read
+        }
     }
 
     /**
@@ -149,9 +288,10 @@ public final class Server {
                 status = route(exchange);
             }
         } catch (Exception error) {
-            System.err.println("error handling " + exchange.getRequestURI() + ": " + error);
+            System.err.println("error handling " + exchange.getRequestURI().getRawPath() + ": " + error);
             try {
-                send(exchange, 500, plain("Internal Server Error"), CONTENT_TYPES.get("txt"), Map.of());
+                send(exchange, 500, plain("Internal Server Error"), CONTENT_TYPES.get("txt"),
+                        Map.of("Cache-Control", "no-store"));
             } catch (IOException ignored) {
                 // The visitor has already gone.
             }
@@ -168,6 +308,9 @@ public final class Server {
     static int route(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
         String method = exchange.getRequestMethod();
+        if (path == null || !path.startsWith("/")) {
+            path = "/404"; // an odd request target ("*", "mailto:x"): just not found
+        }
 
         if (path.equals("/healthz")) {
             // Fly.io calls this to check the server is up. It skips the firewall, so check the method here.
@@ -178,14 +321,22 @@ public final class Server {
             send(exchange, 200, plain("ok"), CONTENT_TYPES.get("txt"), Map.of("Cache-Control", "no-store"));
             return 200;
         }
-        if (path.equals("/")) {
-            return home(exchange);
+        if (PAGES.containsKey(path)) {
+            return page(exchange, PAGES.get(path));
         }
         if (path.equals("/style.css")) {
             String cache = styleVersion().equals(queryValue(exchange, "v"))
                     ? "public, max-age=31536000, immutable"
                     : "public, max-age=600";
             send(exchange, 200, read(STYLE_CSS), CONTENT_TYPES.get("css"), Map.of("Cache-Control", cache));
+            return 200;
+        }
+        if (path.startsWith("/") && OWN_SCRIPTS.contains(path.substring(1))) {
+            String file = path.substring(1);
+            String cache = scriptVersion(file).equals(queryValue(exchange, "v"))
+                    ? "public, max-age=31536000, immutable"
+                    : "public, max-age=600";
+            send(exchange, 200, read(SITE.resolve(file)), CONTENT_TYPES.get("js"), Map.of("Cache-Control", cache));
             return 200;
         }
 
@@ -205,21 +356,111 @@ public final class Server {
         return 404;
     }
 
-    // ---------- The home page ----------
+    // ---------- The pages ----------
 
-    /** index.html with the stylesheet's fingerprint filled in. It's small, so it's read fresh each visit. */
-    static String homePage() {
-        String page = new String(read(SITE.resolve("index.html")), StandardCharsets.UTF_8);
-        return page.replace("href=\"style.css\"", "href=\"style.css?v=" + styleVersion() + "\"");
+    /**
+     * A page with the stylesheet's fingerprint filled in, and the visitor counter when it's
+     * switched on. Pages are small, so they're read fresh each visit.
+     */
+    static String pageText(String file) {
+        String page = new String(read(SITE.resolve(file)), StandardCharsets.UTF_8);
+        page = page.replace("href=\"style.css\"", "href=\"style.css?v=" + styleVersion() + "\"");
+        for (String script : OWN_SCRIPTS) {
+            page = page.replace("src=\"" + script + "\"", "src=\"" + script + "?v=" + scriptVersion(script) + "\"");
+        }
+        return withAnalytics(page, ANALYTICS_TOKEN);
     }
 
-    static int home(HttpExchange exchange) throws IOException {
-        byte[] page = homePage().getBytes(StandardCharsets.UTF_8);
-        String etag = "\"" + sha256(page).substring(0, 16) + "\"";
+    static boolean showsMap(String file) {
+        return file.equals("areas.html") || TOWNS.contains(file.replace(".html", ""));
+    }
+
+    /** The safety rules for a page: maps where it shows one, and the visitor counter when it's on. */
+    static String pageCsp(String file) {
+        return withAnalyticsCsp(showsMap(file) ? CSP_MAPS : CSP, ANALYTICS_TOKEN);
+    }
+
+    // ---------- Visitor counts ----------
+    // Cloudflare Web Analytics counts visits, pages and where visitors came from without
+    // cookies or tracking a person, so it needs no consent (Google Analytics, in
+    // js/analytics.js, is the one behind the cookie banner). It's off unless
+    // ANALYTICS_TOKEN holds the site's token from the Cloudflare dashboard. When it's on,
+    // each page gets Cloudflare's one script, and the safety rules allow only that script
+    // and the address it reports to. The token shows in every page, so it isn't a secret.
+    static final String ANALYTICS_TOKEN = analyticsToken(System.getenv("ANALYTICS_TOKEN"));
+    static final String ANALYTICS_SCRIPT = "https://static.cloudflareinsights.com/beacon.min.js";
+    static final String ANALYTICS_REPORTS = "https://cloudflareinsights.com";
+
+    /** The token, or "" for off. It goes into every page, so anything but letters and digits is refused. */
+    static String analyticsToken(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        if (!value.matches("[A-Za-z0-9]{16,64}")) {
+            throw new IllegalStateException("ANALYTICS_TOKEN should be the token from Cloudflare Web Analytics");
+        }
+        return value;
+    }
+
+    static String withAnalytics(String page, String token) {
+        if (token.isEmpty()) {
+            return page;
+        }
+        String beacon = "    <script defer src=\"" + ANALYTICS_SCRIPT + "\" data-cf-beacon='{\"token\": \""
+                + token + "\"}'></script>\n  </body>";
+        return page.replace("  </body>", beacon);
+    }
+
+    static String withAnalyticsCsp(String csp, String token) {
+        if (token.isEmpty()) {
+            return csp;
+        }
+        return csp.replace("script-src 'self'", "script-src 'self' " + ANALYTICS_SCRIPT)
+                .replace("connect-src 'self'", "connect-src 'self' " + ANALYTICS_REPORTS);
+    }
+
+    // ---------- Squashing ahead of time ----------
+
+    /**
+     * Writes each text response, exactly as it would be sent, into br/ under its fingerprint,
+     * for the brotli program to squash next. The build runs this with "brotli-sources".
+     */
+    static void writeBrotliSources() throws IOException {
+        Files.createDirectories(BROTLI);
+        List<byte[]> bodies = new ArrayList<>();
+        for (String file : PAGES.values()) {
+            bodies.add(pageText(file).getBytes(StandardCharsets.UTF_8));
+        }
+        List<String> files = new ArrayList<>(List.of("style.css", "404.html"));
+        files.addAll(OWN_SCRIPTS);
+        for (String name : PUBLIC_FILES.keySet()) {
+            if (isText(contentType(name))) {
+                files.add(name);
+            }
+        }
+        for (String file : files) {
+            bodies.add(read(SITE.resolve(file)));
+        }
+        for (byte[] body : bodies) {
+            if (body.length >= GZIP_MIN_SIZE) {
+                Files.write(brotliSource(body), body);
+            }
+        }
+    }
+
+    static int page(HttpExchange exchange, String file) throws IOException {
+        byte[] page = pageText(file).getBytes(StandardCharsets.UTF_8);
+        // Weak (W/), because the same page goes out squashed different ways, and a strong tag
+        // would promise byte-for-byte identical copies.
+        String etag = "W/\"" + tag(page).substring(0, 16) + "\"";
         // "no-cache" means the browser keeps a copy but checks with us before using it.
         // If nothing changed, we answer "304 Not Modified" and it reuses its copy.
-        Map<String, String> headers = Map.of("Cache-Control", "no-cache", "ETag", etag);
-        if (etag.equals(exchange.getRequestHeaders().getFirst("If-None-Match"))) {
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Cache-Control", "no-cache");
+        headers.put("ETag", etag);
+        headers.put("Vary", "Accept-Encoding");
+        headers.put("Content-Security-Policy", pageCsp(file));
+        if (matches(exchange.getRequestHeaders().getFirst("If-None-Match"), etag)) {
             send(exchange, 304, null, null, headers);
             return 304;
         }
@@ -249,14 +490,18 @@ public final class Server {
             return;
         }
 
-        boolean text = contentType != null && (contentType.startsWith("text/") || contentType.startsWith("image/svg")
-                || contentType.startsWith("application/xml"));
-        if (text) {
+        if (isText(contentType)) {
             headers.set("Vary", "Accept-Encoding");
             String accepts = exchange.getRequestHeaders().getFirst("Accept-Encoding");
-            if (body.length >= GZIP_MIN_SIZE && accepts != null && accepts.contains("gzip")) {
-                body = gzip(body);
-                headers.set("Content-Encoding", "gzip");
+            if (body.length >= GZIP_MIN_SIZE) {
+                Path squashed = brotliFile(body);
+                if (accepts(accepts, "br") && Files.isRegularFile(squashed)) {
+                    body = read(squashed);
+                    headers.set("Content-Encoding", "br");
+                } else if (accepts(accepts, "gzip")) {
+                    body = gzip(body);
+                    headers.set("Content-Encoding", "gzip");
+                }
             }
         }
 
@@ -274,6 +519,30 @@ public final class Server {
 
     // ---------- Small helpers ----------
 
+    /** Whether a type is text, which squashes well. */
+    static boolean isText(String contentType) {
+        return contentType != null && (contentType.startsWith("text/") || contentType.startsWith("image/svg")
+                || contentType.startsWith("application/xml"));
+    }
+
+    /**
+     * Whether an If-None-Match header names this ETag. Browsers send the tag back as given,
+     * but proxies may weaken it (W/) or send a list, and "*" matches anything.
+     */
+    static boolean matches(String ifNoneMatch, String etag) {
+        if (ifNoneMatch == null) {
+            return false;
+        }
+        String bare = etag.startsWith("W/") ? etag.substring(2) : etag;
+        for (String tag : ifNoneMatch.split(",")) {
+            tag = tag.strip();
+            if (tag.equals("*") || (tag.startsWith("W/") ? tag.substring(2) : tag).equals(bare)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static byte[] plain(String text) {
         return text.getBytes(StandardCharsets.UTF_8);
     }
@@ -282,6 +551,20 @@ public final class Server {
         Map<String, String> all = new LinkedHashMap<>(headers);
         all.put("Cache-Control", "no-store");
         return all;
+    }
+
+    /** Whether an Accept-Encoding header like "gzip, deflate, br" allows the coding (";q=0" means no). */
+    static boolean accepts(String header, String coding) {
+        if (header == null) {
+            return false;
+        }
+        for (String part : header.split(",")) {
+            String[] pieces = part.split(";");
+            if (pieces[0].trim().equalsIgnoreCase(coding)) {
+                return pieces.length == 1 || !pieces[1].replace(" ", "").matches("(?i)q=0(\\.0*)?");
+            }
+        }
+        return false;
     }
 
     static String contentType(String name) {
@@ -303,8 +586,31 @@ public final class Server {
     }
 
     static byte[] read(Path path) {
+        return file(path).bytes();
+    }
+
+    /** A file's contents and keyed fingerprint, as of when it was last changed. */
+    record Cached(long modified, long size, byte[] bytes, String tag) {}
+
+    private static final Map<Path, Cached> FILES = new ConcurrentHashMap<>();
+
+    /**
+     * A file's contents and fingerprint. Each is read and fingerprinted once, then kept until
+     * the file changes, so a page visit doesn't re-read and re-hash the stylesheet and scripts.
+     * (Edits while the server runs still show up at once, which helps when working locally.)
+     */
+    static Cached file(Path path) {
         try {
-            return Files.readAllBytes(path);
+            long modified = Files.getLastModifiedTime(path).toMillis();
+            long size = Files.size(path);
+            Cached known = FILES.get(path);
+            if (known != null && known.modified() == modified && known.size() == size) {
+                return known;
+            }
+            byte[] bytes = Files.readAllBytes(path);
+            Cached fresh = new Cached(modified, size, bytes, tag(bytes));
+            FILES.put(path, fresh);
+            return fresh;
         } catch (IOException error) {
             throw new IllegalStateException("couldn't read " + path, error);
         }

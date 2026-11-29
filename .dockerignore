@@ -6,9 +6,13 @@
 build
 build-test
 build-pages
+br
 .pages-worktree
 server/test
 .env
 **/__pycache__
 .DS_Store
 art
+# Notes and local tooling: only the files the Dockerfile names reach the server anyway
+*.md
+.impeccable
