@@ -6,9 +6,9 @@
 
   - Home page: the orb intro. A floating orb of amber light turns into the E&E logo, then flies
     into the gold of the "&" until the page shows through (the portfolio's fly-in, 10% quicker).
-  - Every page: the particle field drifts behind everything. The header's contents drop in and
-    the hero comes in: the words rise (on the home page the heading sharpens as it rises) and the
-    logo on the right sharpens into place with a sweep of light. Hovering the logo makes it lean
+    It plays once a visit; coming back to the home page shows it straight away.
+  - Every page: the particle field drifts behind everything. The words are there from the first
+    paint; the logo on the right sharpens into place with a sweep of light. Hovering the logo makes it lean
     towards the pointer, with a light that follows the pointer across it.
   - Everywhere: hovering or tabbing to a service (in the tiles or the menu) plays its icon
     again. The menu's items drop in when it opens. FAQ answers slide open and shut.
@@ -218,44 +218,23 @@
     });
   }
 
-  // ---------- Every page: the header and the hero come in ----------
-  // Until this script adds "motion-on" to the page, the CSS holds back the header's contents,
-  // the inner pages' logo and the phone call bar (see "Motion" in style.css), and shows them
-  // anyway after two seconds if it never comes. The entrances below set their starting points
-  // in the same go, so the page is never drawn between the CSS letting go and GSAP taking over.
-  // On the home page they wait for the orb intro to uncover the page.
+  // ---------- Every page: the hero logo comes in ----------
+  // The header, the heading and the words are on screen from the first paint; nothing waits
+  // for this script. Only the logo makes an entrance: until this script adds "motion-on" to the
+  // page, the CSS holds back the logo and the phone call bar (see "Motion" in style.css), and
+  // shows them anyway after two seconds if it never comes. The entrance sets the logo's starting
+  // point in the same go, so it's never drawn between the CSS letting go and GSAP taking over.
+  // On the home page it waits for the orb intro to uncover the page.
   var hero = document.querySelector(".hero");
   var home = hero && hero.classList.contains("hero-intro") ? hero : null;
   var header = document.querySelector(".site-header");
-  var headerBits = header ? header.querySelectorAll(".brand, .header-links li, .header-status, .header-inner > .button-small, .menu-button") : [];
-  var late = performance.now() > 1600;
-  var staged = hero && !calm && !late;
-  var heroBits = [];
   var heroLogo = hero ? hero.querySelector(".hero-logo") : null;
+  var late = performance.now() > 1600;
+  var staged = !!heroLogo && !calm && !late;
 
   if (staged) {
-    if (home) {
-      // The home hero, like the portfolio's: the label, then the two lines of the heading
-      // sharpen as they rise, then the line under it, the buttons and "Scroll".
-      heroBits = [".hero-status", ".hero-line", ".hero-intro .lead", ".hero-actions > *", ".hero-scroll"];
-      gsap.set(".hero-status", { opacity: 0, y: 10 });
-      gsap.set(".hero-line", { opacity: 0, y: 26, filter: "blur(8px)" });
-      gsap.set(".hero-intro .lead", { opacity: 0, y: 16 });
-      gsap.set(".hero-actions > *", { opacity: 0, y: 18, transition: "none" });
-      gsap.set(".hero-scroll", { opacity: 0 });
-    } else {
-      // An inner page's words wait a beat below.
-      heroBits = hero.querySelectorAll(".hero-inner > *");
-      gsap.set(heroBits, { opacity: 0, y: 18, transition: "none" });
-    }
     // The logo starts too big, blurred and unseen.
-    if (heroLogo) {
-      gsap.set(heroLogo, { opacity: 0, scale: 1.14, filter: "blur(10px)" });
-    }
-    gsap.set(headerBits, { opacity: 0, y: -22, transition: "none" });
-  } else {
-    // Too late to stage an entrance the visitor half saw, or less motion: show it all as it is.
-    staged = false;
+    gsap.set(heroLogo, { opacity: 0, scale: 1.14, filter: "blur(10px)" });
   }
   root.classList.add("motion-on");
 
@@ -264,31 +243,18 @@
       return;
     }
     staged = false;
-    var show = gsap.timeline({ defaults: { ease: arrive } });
-    if (home) {
-      show
-        .to(".hero-status", { opacity: 1, y: 0, duration: 0.6, clearProps: "transform" }, 0)
-        .to(".hero-line", { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, stagger: 0.12, clearProps: "filter,transform" }, 0.08)
-        .to(".hero-intro .lead", { opacity: 1, y: 0, duration: 0.7, clearProps: "transform" }, 0.4)
-        .to(".hero-actions > *", { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, clearProps: "transform,transition" }, 0.5)
-        .to(".hero-scroll", { opacity: 1, duration: 0.8, clearProps: "opacity" }, 1.1);
-    } else {
-      show.to(heroBits, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07, clearProps: "transform,transition" }, 0.1);
-    }
-    if (heroLogo) {
-      var at = home ? 0.3 : 0;
-      show
-        .to(heroLogo, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out", clearProps: "opacity,transform,filter" }, at)
-        // Once it's in, one sweep of light across it.
-        // (At 250% wide, 90% puts the band just off the logo's left edge and 10% just off its right.)
-        .fromTo(heroLogo, { "--shine-x": "90%", "--shine-o": 1 },
-          { "--shine-x": "10%", duration: 1, ease: "power1.inOut", immediateRender: false }, at + 0.9)
-        .set(heroLogo, { "--shine-o": 0 });
-    }
-    // The header's contents drop in one after another, and an amber line draws across under it and fades.
+    var at = home ? 0.3 : 0;
+    var show = gsap.timeline();
+    show
+      .to(heroLogo, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out", clearProps: "opacity,transform,filter" }, at)
+      // Once it's in, one sweep of light across it.
+      // (At 250% wide, 90% puts the band just off the logo's left edge and 10% just off its right.)
+      .fromTo(heroLogo, { "--shine-x": "90%", "--shine-o": 1 },
+        { "--shine-x": "10%", duration: 1, ease: "power1.inOut", immediateRender: false }, at + 0.9)
+      .set(heroLogo, { "--shine-o": 0 });
+    // An amber line draws across under the header and fades.
     if (header) {
       show
-        .to(headerBits, { opacity: 1, y: 0, duration: 0.6, stagger: 0.07, clearProps: "transform,opacity,transition" }, 0.05)
         .fromTo(header, { "--line-s": 0, "--line-o": 1 },
           { "--line-s": 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 0.25)
         .to(header, { "--line-o": 0, duration: 0.7, ease: "power1.out" }, 1.05);
@@ -331,10 +297,11 @@
   //
   // The page doesn't scroll underneath while it plays. Scrolling or pressing a key hurries it
   // along; Tab or Escape hurries it most. It's skipped when you arrive at a #section link, and
-  // never runs for less motion (the CSS never shows the cover then).
+  // never runs for less motion (the CSS never shows the cover then). It plays once a visit:
+  // js/intro.js hides the cover before the first paint if this tab has already seen it.
   var intro = document.querySelector(".orb-intro");
   if (intro) {
-    if (!calm && !location.hash) {
+    if (!calm && !location.hash && !root.classList.contains("intro-seen")) {
       playIntro(intro);
     } else {
       intro.remove();
@@ -345,6 +312,11 @@
   }
 
   function playIntro(intro) {
+    try {
+      window.sessionStorage.setItem("eande-intro-seen", "1");
+    } catch (e) {
+      // Storage is off (a private window, say): the intro just plays again next time.
+    }
     intro.classList.add("is-live");
     root.classList.add("intro-lock");
     // A reload starts at the top too, with the intro, instead of jumping back down the page.

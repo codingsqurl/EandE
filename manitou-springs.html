@@ -19,6 +19,9 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="theme-color" content="#11161d">
     <link rel="stylesheet" href="style.css">
+    <!-- The two fonts, fetched alongside the stylesheet instead of after it, so the heading shows sooner. -->
+    <link rel="preload" href="space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Motion (GSAP). Deferred, so the page shows first; it works fully without them. -->
     <script defer src="js/gsap-3.12.5.min.js"></script>
     <script defer src="js/ScrollTrigger-3.12.5.min.js"></script>
@@ -140,10 +143,10 @@
         </div>
       </section>
 
-      <section class="section section-alt">
+      <section class="section">
         <div class="container">
           <p class="t-label">Services</p>
-          <nav class="picker" aria-labelledby="picker-question">
+          <nav aria-labelledby="picker-question">
             <h2 id="picker-question" class="picker-question">What do you need help with in Manitou Springs?</h2>
             <div class="picker-options">
             <a class="picker-option" href="electrical">

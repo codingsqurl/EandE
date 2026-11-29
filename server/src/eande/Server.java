@@ -168,7 +168,7 @@ public final class Server {
     }
 
     // The site's own scripts work the same way: js/motion.js?v=1a2b3c4d.
-    static final List<String> OWN_SCRIPTS = List.of("js/motion.js", "js/analytics.js", "js/nudge.js");
+    static final List<String> OWN_SCRIPTS = List.of("js/intro.js", "js/motion.js", "js/analytics.js", "js/nudge.js");
     static String scriptVersion(String file) {
         return file(SITE.resolve(file)).hash().substring(0, 8);
     }

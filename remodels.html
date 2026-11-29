@@ -19,6 +19,9 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="theme-color" content="#11161d">
     <link rel="stylesheet" href="style.css">
+    <!-- The two fonts, fetched alongside the stylesheet instead of after it, so the heading shows sooner. -->
+    <link rel="preload" href="space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Motion (GSAP). Deferred, so the page shows first; it works fully without them. -->
     <script defer src="js/gsap-3.12.5.min.js"></script>
     <script defer src="js/ScrollTrigger-3.12.5.min.js"></script>
@@ -137,7 +140,7 @@
                border of light that circles round it; hovering, tapping or tabbing to it turns it
                over to the words, on glass over floating blobs of amber light (style.css, "Flip cards"). -->
           <div class="service-columns">
-            <article class="flip-card service-card" tabindex="0">
+            <article class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -162,7 +165,7 @@
                 </div>
               </div>
             </article>
-            <article class="flip-card service-card" tabindex="0">
+            <article class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -187,7 +190,7 @@
                 </div>
               </div>
             </article>
-            <article class="flip-card service-card" tabindex="0">
+            <article class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -212,7 +215,7 @@
                 </div>
               </div>
             </article>
-            <article class="flip-card service-card" tabindex="0">
+            <article class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -242,7 +245,7 @@
         </div>
       </section>
 
-      <section id="steps" class="section section-dark">
+      <section id="steps" class="section">
         <div class="container">
           <p class="t-label">Process</p>
           <h2>How it works.</h2>
@@ -357,10 +360,10 @@
         </div>
       </section>
 
-      <section class="section section-alt">
+      <section class="section">
         <div class="container">
           <p class="t-label">More services</p>
-          <nav class="picker" aria-labelledby="picker-question">
+          <nav aria-labelledby="picker-question">
             <h2 id="picker-question" class="picker-question">Need something else?</h2>
             <div class="picker-options">
             <a class="picker-option" href="electrical">

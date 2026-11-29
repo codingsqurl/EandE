@@ -39,13 +39,9 @@
   /* E&E's palette. The page is a deeper shade of the slate, so the cards (the slate itself) lift off it. */
   --bg: #0b0f14;
   --ink: #11161d;
-  --ink-2: #1a212b;
-  --ink-line: #2a3340;
   --text: #eef1f4;
   --text-dim: #a3adb9;
   --accent: #f5b301;
-  --accent-hover: #ffc629;
-  --volt: #f5b301;
   --volt-hot: #ff7a18;
   --volt-spark: #fff1b8;
 
@@ -1145,6 +1141,17 @@ a.contact-card:active,
   }
 }
 
+/* Why E&E: no circling band of gold, just the quiet edge the other cards have. */
+#why .flip-card-back::before {
+  display: none;
+}
+
+#why .flip-card-back-content {
+  inset: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
 /* ---------- Contact ----------
    Call and Text as two big glass cards, hours across the bottom. */
 .contact-card {
@@ -1859,6 +1866,11 @@ body:has(.consent:not([hidden])) {
   .orb-intro.is-live {
     animation: none;
   }
+
+  /* Once a visit: js/intro.js marks the page if this tab has already seen the intro. */
+  .intro-seen .orb-intro {
+    display: none;
+  }
 }
 
 .orb-intro canvas {
@@ -1889,19 +1901,11 @@ html.intro-lock body {
 
 
 /* ---------- Motion ----------
-   Until js/motion.js marks the page "motion-on", the header's contents and the inner pages' logo
-   wait unseen, so they don't show and then jump. If the script never arrives they appear after
-   2 seconds. Only for browsers that run scripts and haven't asked for less motion. */
+   The header and the words show on the first paint. Until js/motion.js marks the page
+   "motion-on", only the hero logo waits unseen, so it doesn't show and then jump. If the script
+   never arrives it appears after 2 seconds. Only for browsers that run scripts and haven't
+   asked for less motion. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(.motion-on) .brand,
-  html:not(.motion-on) .header-links,
-  html:not(.motion-on) .header-status,
-  html:not(.motion-on) .header-inner > .button-small,
-  html:not(.motion-on) .menu-button {
-    opacity: 0;
-    animation: show-anyway 0.4s 2s forwards;
-  }
-
   html:not(.motion-on) .hero-logo {
     opacity: 0;
     animation: show-anyway 0.6s 2s forwards;

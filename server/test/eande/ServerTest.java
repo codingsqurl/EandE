@@ -30,9 +30,11 @@ final class ServerTest {
             isTrue(home.text().matches("(?s).*href=\"style\\.css\\?v=[0-9a-f]{8}\".*"), "style.css?v=<8 hex>");
         });
 
-        test("the only scripts are the deferred motion and analytics files and the structured data for Google", () -> {
+        test("the only scripts are the intro check, the deferred motion and analytics files and the structured data for Google", () -> {
             String page = Client.get("/").text();
-            equal(6, page.split("<script", -1).length - 1);
+            equal(7, page.split("<script", -1).length - 1);
+            isTrue(page.matches("(?s).*<script src=\"js/intro\\.js\\?v=[0-9a-f]{8}\"></script>.*"),
+                    "js/intro.js?v=<8 hex>, not deferred");
             contains(page, "<script defer src=\"js/nudge.js?v=");
             isTrue(page.matches("(?s).*<script defer src=\"js/analytics\\.js\\?v=[0-9a-f]{8}\"></script>.*"),
                     "js/analytics.js?v=<8 hex>");
@@ -65,6 +67,8 @@ final class ServerTest {
                     Client.get("/js/motion.js?v=" + Server.scriptVersion("js/motion.js")).header("Cache-Control"));
             equal("public, max-age=600", Client.get("/js/motion.js").header("Cache-Control"));
             equal("text/javascript; charset=utf-8", Client.get("/js/motion.js").header("Content-Type"));
+            equal("public, max-age=31536000, immutable",
+                    Client.get("/js/intro.js?v=" + Server.scriptVersion("js/intro.js")).header("Cache-Control"));
             equal(404, Client.get("/js/other.js").status());
         });
 

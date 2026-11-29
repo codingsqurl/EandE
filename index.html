@@ -20,7 +20,12 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="theme-color" content="#11161d">
+    <!-- Skips the orb intro if this tab has already seen it. Not deferred: it has to run before the first paint. -->
+    <script src="js/intro.js"></script>
     <link rel="stylesheet" href="style.css">
+    <!-- The two fonts, fetched alongside the stylesheet instead of after it, so the heading shows sooner. -->
+    <link rel="preload" href="space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Motion (GSAP). Deferred, so the page shows first; it works fully without them. -->
     <script defer src="js/gsap-3.12.5.min.js"></script>
     <script defer src="js/ScrollTrigger-3.12.5.min.js"></script>
@@ -353,10 +358,10 @@
       </section>
 
       <!-- The question bar, as a numbered list like the portfolio's projects: pick a service and go to its page. -->
-      <section class="section section-services">
+      <section class="section">
         <div class="container">
           <p class="t-label">Services</p>
-          <nav id="services" class="picker" aria-labelledby="picker-question">
+          <nav id="services" aria-labelledby="picker-question">
             <h2 id="picker-question" class="picker-question">What do you need help with?</h2>
             <p class="lead">Five trades, one crew. Pick one to see what's included.</p>
             <div class="picker-options">
@@ -400,10 +405,10 @@
           <!-- From Uiverse.io by ElSombrero2 - https://uiverse.io/ElSombrero2/tricky-robin-67
                MIT License, Copyright (c) ElSombrero2 (Rakotondrasoa Nirilala)
                The flip card: the side you see first has the card's number and name inside a
-               border of light that circles round it; hovering, tapping or tabbing to it turns it
+               quiet edge (no circling gold band here, unlike the service cards); hovering, tapping or tabbing to it turns it
                over to the words, on glass over floating blobs of amber light (style.css, "Flip cards"). -->
           <div class="reasons">
-            <div class="flip-card reason" tabindex="0">
+            <div class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -428,7 +433,7 @@
                 </div>
               </div>
             </div>
-            <div class="flip-card reason" tabindex="0">
+            <div class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -453,7 +458,7 @@
                 </div>
               </div>
             </div>
-            <div class="flip-card reason" tabindex="0">
+            <div class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -478,7 +483,7 @@
                 </div>
               </div>
             </div>
-            <div class="flip-card reason" tabindex="0">
+            <div class="flip-card" tabindex="0">
               <div class="flip-card-inner">
                 <div class="flip-card-back">
                   <div class="flip-card-back-content">
@@ -508,7 +513,7 @@
         </div>
       </section>
 
-      <section id="area" class="section section-alt">
+      <section id="area" class="section">
         <div class="container">
           <p class="t-label">Service area</p>
           <h2>Where we work.</h2>
