@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- The server (server/src/eande/Server.java) shows this page whenever someone visits an address that doesn't exist. -->
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <!-- Tells search engines not to list this page. -->
+    <meta name="robots" content="noindex">
+    <title>Page not found | E&amp;E Property Maintenance &amp; Home Improvement, LLC</title>
+    <!-- The full path is needed because this page can show up at any address, even /a/b/c. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!-- For the same reason, a link to style.css could point to the wrong place, so the styles live here. -->
+    <style>
+      /* The portfolio look, as on every other page: the near-black page with amber and orange
+         glows, Space Grotesk and a mono label, and the gradient pill button. */
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("/space-grotesk.woff2") format("woff2");
+        font-weight: 300 700;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "IBM Plex Mono";
+        src: url("/plex-mono.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      body {
+        font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background-color: #0b0f14;
+        background-image:
+          radial-gradient(45% 50% at 12% 22%, rgba(245, 179, 1, 0.16), transparent 70%),
+          radial-gradient(45% 50% at 88% 72%, rgba(255, 122, 24, 0.14), transparent 70%);
+        color: #eef1f4;
+        line-height: 1.6;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 0 clamp(1.25rem, 4vw, 4rem);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .label {
+        font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #f5b301;
+        margin: 0 0 1.25rem;
+      }
+
+      h1 {
+        font-size: clamp(2.8rem, 9vw, 7rem);
+        font-weight: 560;
+        letter-spacing: -0.04em;
+        line-height: 0.98;
+        margin: 0 0 0.4em;
+      }
+
+      h1 span {
+        background: linear-gradient(100deg, #fff1b8 0%, #f5b301 42%, #ff7a18 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      p {
+        color: #a3adb9;
+        font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+        margin: 0 0 1.8em;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0.95rem 1.7rem;
+        background: linear-gradient(100deg, #fff1b8 0%, #f5b301 42%, #ff7a18 100%);
+        color: #11161d;
+        font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-radius: 999px;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 10px 40px -8px rgba(245, 179, 1, 0.45);
+      }
+
+      .button:focus-visible {
+        outline: 2px solid #f5b301;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .button { transition: none; }
+        .button:hover { transform: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <p class="label">Error 404</p>
+      <h1>Page <span>not found.</span></h1>
+      <p>That address doesn't lead anywhere. Let's get you back.</p>
+      <a class="button" href="/">Back to the homepage</a>
+    </main>
+  </body>
+</html>
