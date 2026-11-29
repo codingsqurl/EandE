@@ -3,7 +3,7 @@
 # result into a much smaller image that can only run Java, not build it.
 
 # ---------- Step 1: compile ----------
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /build
 # Refuse to build while the pages still have made-up details (phone, email, license...).
 # Search the .html files for "PLACEHOLDER:" to find them. The colon matters: the notes at the
@@ -25,7 +25,7 @@ RUN java -cp classes eande.Server brotli-sources && brotli -q 11 --rm br/*
 
 # ---------- Step 2: the image that actually runs ----------
 # The JRE ("Java runtime") has no compiler, so there are fewer programs inside to exploit.
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /srv
 
