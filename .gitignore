@@ -10,6 +10,17 @@ build-test/
 build-pages/
 # Brotli copies of the site's text from ./run.sh
 br/
+# Java's crash reports, if the server ever falls over
+hs_err_pid*.log
+replay_pid*.log
+# A local checkout of the gh-pages branch, and Python leftovers (both already kept out of Docker)
+.pages-worktree/
+.venv/
+__pycache__/
+# Editor settings
+.vscode/
+.idea/
+*.swp
 # Personal notes, never committed
 abel.md
 # Design review captures (screenshots of the motion), not part of the site

@@ -1604,66 +1604,135 @@ a.contact-card:hover .contact-label::after {
 
 
 /* ---------- Cookie banner ----------
-   js/analytics.js adds it when Google Analytics is switched on and the visitor hasn't chosen. */
+   js/analytics.js adds it when the visitor hasn't chosen yet.
+   From Uiverse.io by imtausef - https://uiverse.io/imtausef/lovely-chicken-17
+   MIT License, Copyright (c) ioeri - https://uiverse.io/ilkhoeri/thin-bobcat-83, imtausef (Muhammad Tauseef)
+   Classes renamed to consent-*; the card floats at the bottom of the screen instead of sitting in the page. */
 .consent {
+  --consent-shadow: rgba(60, 64, 67, 0.3) 0 1px 2px 0,
+    rgba(60, 64, 67, 0.15) 0 2px 6px 2px;
   position: fixed;
   z-index: 50;
   left: 50%;
   bottom: 16px;
   translate: -50% 0;
-  width: min(720px, calc(100vw - 32px));
+  width: 80%;
+  max-width: 300px;
+  background-color: white;
+  border-radius: 1.5rem;
+  box-shadow: var(--consent-shadow);
+  color-scheme: light;
+}
+
+.consent-content {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
-  background: linear-gradient(160deg, rgba(26, 33, 43, 0.96), rgba(11, 15, 20, 0.94));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  color: var(--text);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem 1.5rem;
+  position: relative;
+}
+
+.consent-icon {
+  position: relative;
+  margin: -4rem auto 2rem;
+  line-height: 0;
+}
+
+.consent-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  color: #4b5563;
 }
 
 .consent-text {
-  margin: 0;
-  font-size: 0.92rem;
+  width: 100%;
+  margin: 0 0 2.5rem;
+  font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--text-dim);
+  text-align: justify;
+  color: #4b5563;
 }
 
-.consent-text a {
-  color: var(--accent);
-  text-underline-offset: 3px;
+.consent-link {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #634647;
+  text-decoration: none;
+  transition: color 0.3s;
 }
 
-.consent-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+.consent-link:hover {
+  color: #845556;
+  text-decoration: underline;
 }
 
-.consent .button {
-  padding: 0.7rem 1.2rem;
-  font-size: 0.72rem;
+.consent-decline {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #4b5563;
+  cursor: pointer;
+  font-weight: 600;
+  transition: color 0.3s;
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  background: transparent;
+  border: 0;
+}
+
+.consent-decline:hover {
+  color: #634647;
+  text-decoration: underline;
+}
+
+.consent-accept {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.5rem 2rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #634647;
+  background-color: #ddad81;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.consent-accept:hover {
+  background-color: #634647;
+  color: #ddad81;
+}
+
+.consent a:focus-visible,
+.consent button:focus-visible {
+  outline: 2px solid #634647;
+  outline-offset: 3px;
 }
 
 @media (max-width: 680px) {
   .consent {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
     bottom: calc(82px + env(safe-area-inset-bottom));
-  }
-
-  .consent-actions .button {
-    flex: 1;
   }
 }
 
 /* While the cookie banner is up, the page gets room at the bottom so it never hides the last lines. */
 body:has(.consent:not([hidden])) {
-  padding-bottom: 180px;
+  padding-bottom: 380px;
+}
+
+@media (max-width: 680px) {
+  body:has(.consent:not([hidden])) {
+    padding-bottom: calc(450px + env(safe-area-inset-bottom));
+  }
 }
 
 

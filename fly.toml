@@ -9,6 +9,10 @@ primary_region = "den"
 # [env]
 #   ALLOWED_HOSTS = "example.com,www.example.com"
 
+# The secret key for the site's public fingerprints (ETag and ?v=), set once, never in this file:
+#   fly secrets set HASH_KEY=$(openssl rand -hex 32)
+# Without it the server makes up a new key on every start, so browsers re-download everything.
+
 # Visitor counts, from Cloudflare Web Analytics (free, no cookies, so no cookie banner).
 # Paste the site's token from dash.cloudflare.com > Analytics & Logs > Web Analytics, then
 # fly deploy. Empty means off. The token shows in every page, so it isn't a secret.

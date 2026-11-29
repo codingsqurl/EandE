@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -20,6 +21,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.zip.GZIPOutputStream;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * The E&E website's server.
@@ -159,18 +162,53 @@ public final class Server {
         return BROTLI.resolve(sha256(body).substring(0, 16));
     }
 
+    // ---------- Public fingerprints ----------
+    // The fingerprints visitors see (the ETag header and the ?v= on the stylesheet and scripts)
+    // are keyed hashes (HMAC-SHA256) made with a secret only the server knows, so nobody can
+    // match one to a plain SHA-256 of a file. Set the key once on Fly with:
+    //
+    //     fly secrets set HASH_KEY=$(openssl rand -hex 32)
+    //
+    // Without HASH_KEY (running locally, say) the server makes up a key each time it starts.
+    // That works, but every restart changes the fingerprints, so browsers fetch everything again.
+    // The br/ filenames stay plain SHA-256: they never leave the server, and the build has no key.
+    static final byte[] HASH_KEY = hashKey(System.getenv("HASH_KEY"));
+
+    static byte[] hashKey(String value) {
+        if (value == null || value.isBlank()) {
+            byte[] key = new byte[32];
+            new SecureRandom().nextBytes(key);
+            return key;
+        }
+        if (value.length() < 32) {
+            throw new IllegalStateException("HASH_KEY should be at least 32 characters: openssl rand -hex 32");
+        }
+        return value.getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** The keyed fingerprint of some text, as hex. */
+    static String tag(byte[] data) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(HASH_KEY, "HmacSHA256"));
+            return HexFormat.of().formatHex(mac.doFinal(data));
+        } catch (Exception error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
     // ---------- The stylesheet ----------
     // Its address includes a fingerprint of its contents (style.css?v=1a2b3c4d), so
     // browsers can keep it for a year. When the file changes, so does the address.
     static final Path STYLE_CSS = SITE.resolve("style.css");
     static String styleVersion() {
-        return file(STYLE_CSS).hash().substring(0, 8);
+        return file(STYLE_CSS).tag().substring(0, 8);
     }
 
     // The site's own scripts work the same way: js/motion.js?v=1a2b3c4d.
     static final List<String> OWN_SCRIPTS = List.of("js/intro.js", "js/motion.js", "js/analytics.js", "js/nudge.js");
     static String scriptVersion(String file) {
-        return file(SITE.resolve(file)).hash().substring(0, 8);
+        return file(SITE.resolve(file)).tag().substring(0, 8);
     }
 
     // With -Deande.quiet=true the server doesn't log each request, so test output stays readable.
@@ -414,7 +452,7 @@ public final class Server {
         byte[] page = pageText(file).getBytes(StandardCharsets.UTF_8);
         // Weak (W/), because the same page goes out squashed different ways, and a strong tag
         // would promise byte-for-byte identical copies.
-        String etag = "W/\"" + sha256(page).substring(0, 16) + "\"";
+        String etag = "W/\"" + tag(page).substring(0, 16) + "\"";
         // "no-cache" means the browser keeps a copy but checks with us before using it.
         // If nothing changed, we answer "304 Not Modified" and it reuses its copy.
         Map<String, String> headers = new LinkedHashMap<>();
@@ -551,8 +589,8 @@ public final class Server {
         return file(path).bytes();
     }
 
-    /** A file's contents and fingerprint, as of when it was last changed. */
-    record Cached(long modified, long size, byte[] bytes, String hash) {}
+    /** A file's contents and keyed fingerprint, as of when it was last changed. */
+    record Cached(long modified, long size, byte[] bytes, String tag) {}
 
     private static final Map<Path, Cached> FILES = new ConcurrentHashMap<>();
 
@@ -570,7 +608,7 @@ public final class Server {
                 return known;
             }
             byte[] bytes = Files.readAllBytes(path);
-            Cached fresh = new Cached(modified, size, bytes, sha256(bytes));
+            Cached fresh = new Cached(modified, size, bytes, tag(bytes));
             FILES.put(path, fresh);
             return fresh;
         } catch (IOException error) {

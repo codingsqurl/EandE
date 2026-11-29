@@ -310,6 +310,23 @@ final class ServerTest {
             equal(304, Client.get("/", "If-None-Match: *").status());
         });
 
+        test("public fingerprints are keyed, so they don't match a plain SHA-256 of the file", () -> {
+            Client.Reply home = Client.get("/");
+            String etag = home.header("ETag");
+            String plain = Server.sha256(home.body()).substring(0, 16);
+            isTrue(!etag.contains(plain), "ETag isn't the plain SHA-256");
+            String css = Server.sha256(Server.read(Server.STYLE_CSS)).substring(0, 8);
+            isTrue(!Server.styleVersion().equals(css), "style.css?v= isn't the plain SHA-256");
+            String js = Server.sha256(Server.read(Server.SITE.resolve("js/motion.js"))).substring(0, 8);
+            isTrue(!Server.scriptVersion("js/motion.js").equals(js), "motion.js?v= isn't the plain SHA-256");
+        });
+
+        test("a short HASH_KEY is refused, and no key means a random one", () -> {
+            Check.fails(() -> Server.hashKey("too-short"));
+            equal(32, Server.hashKey(null).length);
+            isTrue(!java.util.Arrays.equals(Server.hashKey(""), Server.hashKey("")), "each made-up key differs");
+        });
+
         test("Q=0 in capitals still means no", () -> {
             isTrue(!Server.accepts("br;Q=0, gzip", "br"), "br refused");
             isTrue(Server.accepts("br;Q=0, gzip", "gzip"), "gzip allowed");
